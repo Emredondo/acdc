@@ -1,0 +1,12 @@
+import GLib from 'gi://GLib';
+import {Logger} from '../logger.js';
+const logger = new Logger();
+for (let i = 0; i < 450; i++) logger.write('INFO', `${i}: ${'x'.repeat(8192)}`);
+logger.event('last-action', {path: '/tmp/test.mp4'});
+logger.error('video-test-error', Error('Simulated decoder error'));
+logger.close();
+if (!GLib.file_test(logger.path + '.2', GLib.FileTest.EXISTS)) throw Error('Rotation missing');
+const text = new TextDecoder().decode(GLib.file_get_contents(logger.path)[1]);
+if (!text.includes('last-action') || !text.includes('Simulated decoder error')) throw Error('New events lost after rotation');
+if (!GLib.file_test(GLib.build_filenamev([logger.dir, 'fault.flag']), GLib.FileTest.EXISTS)) throw Error('Incident marker missing');
+print('logger rotation OK');
