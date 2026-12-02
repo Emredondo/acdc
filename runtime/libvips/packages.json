@@ -1,0 +1,26 @@
+[
+  {
+    "file": "libcgif0_0.5.0-1_amd64.deb",
+    "sha256": "f7410059c3e8d666c2ed858ed433d8b1ad50b40cbee34c9c9e93d70c55c999f2"
+  },
+  {
+    "file": "libmatio13_1.5.28-2_amd64.deb",
+    "sha256": "7e1f8d189e3d018ba60eb7f371b9983b80af9770d8c3fb26157424254cc1906b"
+  },
+  {
+    "file": "libopenslide0_3.4.1+dfsg-7+deb13u1_amd64.deb",
+    "sha256": "c069724cdb7017f612c103174d6a37b11dfb7f5e46461c0839a82094e18b80dc"
+  },
+  {
+    "file": "libspng0_0.7.4-2_amd64.deb",
+    "sha256": "7809bf63cbb860a34c27a9ca58323ae0f8e365d08fc95a7d0f7ce86b45390d03"
+  },
+  {
+    "file": "libvips-tools_8.16.1-1+deb13u2_amd64.deb",
+    "sha256": "97a4c149979d7dbd5ac2db7fca88ce686ca544d01bc794445a5547d0ddff64d7"
+  },
+  {
+    "file": "libvips42t64_8.16.1-1+deb13u2_amd64.deb",
+    "sha256": "89d33e9f791624c0b8014a7c5d5094e604d25ac44f85a2643b6fe7a40c1e0d66"
+  }
+]
