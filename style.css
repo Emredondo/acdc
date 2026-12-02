@@ -1,0 +1,1071 @@
+/* The system, light and dark themes use GTK; soft adds a restrained palette. */
+.acdc-toolbar,
+.acdc-browser-toolbar,
+.acdc-viewer-toolbar {
+    background-color: @theme_bg_color;
+    border-bottom: 1px solid alpha(@theme_fg_color, 0.12);
+}
+
+.acdc-toolbar-title {
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+.acdc-icon-button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+}
+
+.acdc-toolbar .acdc-icon-button {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 1px;
+}
+
+.acdc-toolbar entry {
+    min-height: 24px;
+    padding: 1px 6px;
+}
+
+.acdc-toolbar menubutton > button {
+    min-height: 24px;
+    padding: 1px 7px;
+}
+
+notebook > header {
+    padding: 0;
+}
+
+notebook > header tab {
+    min-height: 22px;
+    padding: 1px 6px;
+}
+
+.acdc-sidebar {
+    background-color: alpha(@theme_fg_color, 0.025);
+}
+
+.acdc-sidebar-heading {
+    font-size: 0.85em;
+    font-weight: 700;
+    color: alpha(@theme_fg_color, 0.65);
+}
+
+.acdc-nav-switcher {
+    margin-bottom: 4px;
+}
+
+.acdc-nav-switcher button {
+    min-width: 0;
+    padding-left: 3px;
+    padding-right: 3px;
+}
+
+.acdc-tree-list row,
+.acdc-favorites-list row {
+    min-height: 30px;
+}
+
+.acdc-field-label {
+    font-size: 0.9em;
+    color: alpha(@theme_fg_color, 0.76);
+}
+
+.acdc-browser-count {
+    font-weight: 700;
+    font-size: 1.06em;
+}
+
+.acdc-grid-cell {
+    padding: 8px;
+    border-radius: 9px;
+}
+
+.acdc-grid-cell:hover {
+    background-color: alpha(@theme_fg_color, 0.045);
+}
+
+.acdc-thumbnail {
+    background-color: alpha(@theme_fg_color, 0.035);
+    border: 1px solid alpha(@theme_fg_color, 0.09);
+    border-radius: 7px;
+}
+
+.acdc-file-name {
+    font-weight: 500;
+}
+
+.acdc-view-switcher button {
+    min-width: 0;
+    padding-left: 9px;
+    padding-right: 9px;
+}
+
+.acdc-list-header {
+    min-height: 36px;
+    background-color: alpha(@theme_fg_color, 0.035);
+    border-bottom: 1px solid alpha(@theme_fg_color, 0.12);
+}
+
+.acdc-list-header button {
+    font-weight: 600;
+}
+
+.acdc-list-row {
+    min-height: 48px;
+}
+
+.acdc-context-menu {
+    min-width: 205px;
+}
+
+.acdc-context-action {
+    min-height: 27px;
+    padding: 3px 8px;
+}
+
+.acdc-subtitle {
+    color: white;
+    background-color: rgba(0, 0, 0, 0.72);
+    font-weight: 600;
+    font-size: 1.3em;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.acdc-list-preview {
+    background-color: alpha(@theme_fg_color, 0.035);
+    border: 1px solid alpha(@theme_fg_color, 0.09);
+    border-radius: 5px;
+}
+
+.acdc-details-list row:hover {
+    background-color: alpha(@theme_fg_color, 0.045);
+}
+
+.acdc-empty-icon {
+    color: alpha(@theme_fg_color, 0.38);
+}
+
+.acdc-empty-text {
+    font-size: 1.08em;
+    color: alpha(@theme_fg_color, 0.72);
+}
+
+.acdc-statusbar {
+    background-color: alpha(@theme_fg_color, 0.025);
+    border-top: 1px solid alpha(@theme_fg_color, 0.10);
+    min-height: 28px;
+    padding: 3px 14px;
+}
+
+.acdc-document-tab button {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0;
+}
+
+.acdc-options-sidebar {
+    min-width: 150px;
+    background-color: alpha(@theme_fg_color, 0.025);
+}
+
+.acdc-options-title {
+    font-size: 1.35em;
+    font-weight: 700;
+}
+
+.acdc-options-row {
+    min-height: 54px;
+    padding: 7px 0;
+    border-bottom: 1px solid alpha(@theme_fg_color, 0.08);
+}
+
+.acdc-options-label {
+    font-weight: 600;
+}
+
+.acdc-diagnostics-log {
+    border: 1px solid alpha(@theme_fg_color, 0.15);
+    border-radius: 6px;
+}
+
+.acdc-viewer-canvas {
+    background-color: @theme_base_color;
+}
+
+.acdc-slideshow,
+.acdc-slideshow viewport,
+.acdc-slideshow picture {
+    background-color: #000;
+}
+
+.acdc-slideshow-controls {
+    background-color: #181818;
+    color: #fff;
+    border-radius: 9px;
+}
+
+.acdc-soft-theme {
+    background-color: #f7f7f3;
+    color: #344847;
+}
+
+.acdc-soft-theme .acdc-toolbar,
+.acdc-soft-theme .acdc-browser-toolbar,
+.acdc-soft-theme .acdc-viewer-toolbar {
+    background-color: #f0f3ef;
+    border-bottom-color: #dbe4dd;
+}
+
+.acdc-soft-theme .acdc-sidebar {
+    background-color: #edf2ee;
+}
+
+.acdc-soft-theme .acdc-sidebar-heading,
+.acdc-soft-theme .acdc-field-label,
+.acdc-soft-theme .dim-label {
+    color: #657b76;
+}
+
+.acdc-soft-theme .acdc-statusbar {
+    background-color: #f0f3ef;
+    border-top-color: #dbe4dd;
+}
+
+.acdc-soft-theme .acdc-thumbnail {
+    background-color: #e8eeea;
+    border-color: #d3dfd8;
+}
+
+.acdc-soft-theme .acdc-list-header {
+    background-color: #f0f3ef;
+    border-bottom-color: #dbe4dd;
+}
+
+.acdc-soft-theme .acdc-list-preview {
+    background-color: #e8eeea;
+    border-color: #d3dfd8;
+}
+
+.acdc-soft-theme .acdc-details-list row:hover {
+    background-color: #e9f1eb;
+}
+
+.acdc-soft-theme .acdc-grid-cell:hover {
+    background-color: #e9f1eb;
+}
+
+.acdc-soft-theme .acdc-viewer-canvas {
+    background-color: #e7ebe8;
+}
+
+.acdc-soft-theme notebook > header {
+    background-color: #e8efe9;
+    border-bottom: 1px solid #d2ded6;
+}
+
+.acdc-soft-theme button {
+    color: #344847;
+}
+
+.acdc-soft-theme button:hover {
+    background-color: #dfeae3;
+}
+
+.acdc-soft-theme button:checked,
+.acdc-soft-theme listview row:selected,
+.acdc-soft-theme gridview child:selected {
+    background-color: #c9e2d7;
+    color: #244b43;
+}
+
+.acdc-soft-theme entry,
+.acdc-soft-theme searchentry,
+.acdc-soft-theme spinbutton {
+    background-color: #fcfcf8;
+    color: #344847;
+    border-color: #cddbd0;
+}
+
+.acdc-soft-theme popover > contents {
+    background-color: #fbfcf8;
+    color: #344847;
+    border: 1px solid #d8e3da;
+}
+
+/* Windows 11 palette follows the Windows 11 style in Administrador90. */
+.acdc-windows11-theme {
+    background-color: #f3f3f3;
+    color: #202020;
+    font-family: "Segoe UI", "Noto Sans", sans-serif;
+}
+
+.acdc-windows11-theme .acdc-toolbar,
+.acdc-windows11-theme .acdc-browser-toolbar,
+.acdc-windows11-theme .acdc-viewer-toolbar {
+    background-color: #f9f9f9;
+    border-bottom-color: #e1e4e8;
+}
+
+.acdc-windows11-theme notebook > header {
+    background-color: #f3f3f3;
+    border-bottom: 1px solid #e0e4ea;
+}
+
+.acdc-windows11-theme notebook > header tab {
+    background-color: #f3f3f3;
+    color: #505966;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 6px 6px 0 0;
+    padding: 1px 6px;
+}
+
+.acdc-windows11-theme notebook > header tab:checked {
+    background-color: #ffffff;
+    color: #005aab;
+    border-bottom-color: #0067c0;
+}
+
+.acdc-windows11-theme .acdc-sidebar {
+    background-color: #f7f9fc;
+    color: #46505c;
+}
+
+.acdc-windows11-theme .acdc-options-sidebar {
+    background-color: #f7f9fc;
+}
+
+.acdc-windows11-theme .acdc-browser-area,
+.acdc-windows11-theme .acdc-grid,
+.acdc-windows11-theme .acdc-details-list,
+.acdc-windows11-theme .acdc-tree-list,
+.acdc-windows11-theme .acdc-favorites-list {
+    background-color: #ffffff;
+    color: #202020;
+}
+
+.acdc-windows11-theme .acdc-sidebar-heading,
+.acdc-windows11-theme .acdc-field-label,
+.acdc-windows11-theme .dim-label {
+    color: #5d6570;
+}
+
+.acdc-windows11-theme .acdc-list-header {
+    background-color: #fafbfd;
+    border-bottom-color: #e0e4ea;
+}
+
+.acdc-windows11-theme .acdc-statusbar {
+    background-color: #f3f3f3;
+    color: #626a74;
+    border-top-color: #e0e4ea;
+}
+
+.acdc-windows11-theme .acdc-thumbnail,
+.acdc-windows11-theme .acdc-list-preview {
+    background-color: #f7f9fc;
+    border-color: #e0e4ea;
+    border-radius: 7px;
+}
+
+.acdc-windows11-theme .acdc-grid-cell:hover,
+.acdc-windows11-theme .acdc-details-list row:hover,
+.acdc-windows11-theme .acdc-tree-list row:hover,
+.acdc-windows11-theme .acdc-favorites-list row:hover {
+    background-color: #edf3fb;
+}
+
+.acdc-windows11-theme listview row:selected,
+.acdc-windows11-theme gridview child:selected,
+.acdc-windows11-theme .acdc-tree-list row:selected,
+.acdc-windows11-theme .acdc-favorites-list row:selected {
+    background-color: #dceafb;
+    color: #163b63;
+}
+
+.acdc-windows11-theme button,
+.acdc-windows11-theme menubutton > button {
+    background-image: none;
+    background-color: #ffffff;
+    color: #202020;
+    border: 1px solid #d8dce2;
+    border-bottom-color: #bec5ce;
+    border-radius: 6px;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+.acdc-windows11-theme button:hover,
+.acdc-windows11-theme menubutton > button:hover {
+    background-color: #f0f5fc;
+    border-color: #b3c4dd;
+}
+
+.acdc-windows11-theme button:active,
+.acdc-windows11-theme button:checked,
+.acdc-windows11-theme menubutton > button:active {
+    background-color: #dceafb;
+    border-color: #8cafd9;
+    color: #123d70;
+}
+
+.acdc-windows11-theme .acdc-icon-button,
+.acdc-windows11-theme .acdc-list-header button {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.acdc-windows11-theme .acdc-icon-button:hover,
+.acdc-windows11-theme .acdc-list-header button:hover {
+    background-color: #e7edf5;
+    border-color: #d8dce2;
+}
+
+.acdc-windows11-theme button:focus-visible,
+.acdc-windows11-theme entry:focus-visible {
+    outline: 2px solid #0067c0;
+    outline-offset: -2px;
+}
+
+.acdc-windows11-theme entry,
+.acdc-windows11-theme searchentry,
+.acdc-windows11-theme spinbutton,
+.acdc-windows11-theme dropdown > button {
+    background-color: #ffffff;
+    color: #202020;
+    border: 1px solid #d8dce2;
+    border-bottom-color: #8e969f;
+    border-radius: 5px;
+}
+
+.acdc-windows11-theme entry:focus,
+.acdc-windows11-theme searchentry:focus {
+    border-bottom: 2px solid #0067c0;
+}
+
+.acdc-windows11-theme popover > contents {
+    background-color: #ffffff;
+    color: #202020;
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+}
+
+.acdc-windows11-theme .acdc-context-action:hover {
+    background-color: #edf3fb;
+    color: #164a83;
+}
+
+.acdc-windows11-theme .acdc-viewer-canvas {
+    background-color: #f7f9fc;
+}
+
+.acdc-windows11-theme scrollbar slider {
+    background-color: #a9b3bf;
+    border-radius: 8px;
+}
+
+.acdc-black-theme,
+.acdc-black-theme notebook,
+.acdc-black-theme notebook > stack,
+.acdc-black-theme .acdc-browser-area,
+.acdc-black-theme .acdc-grid,
+.acdc-black-theme .acdc-details-list,
+.acdc-black-theme .acdc-tree-list,
+.acdc-black-theme .acdc-favorites-list {
+    background-color: #0b0b0d;
+    color: #f2f2f4;
+}
+
+.acdc-black-theme .acdc-toolbar,
+.acdc-black-theme .acdc-browser-toolbar,
+.acdc-black-theme .acdc-viewer-toolbar,
+.acdc-black-theme notebook > header,
+.acdc-black-theme .acdc-statusbar {
+    background-color: #151518;
+    color: #f2f2f4;
+    border-color: #303035;
+}
+
+.acdc-black-theme .acdc-sidebar {
+    background-color: #111114;
+    color: #f2f2f4;
+}
+
+.acdc-black-theme .acdc-options-sidebar,
+.acdc-black-theme .acdc-diagnostics-log,
+.acdc-black-theme .acdc-diagnostics-log textview,
+.acdc-black-theme .acdc-diagnostics-log text {
+    background-color: #111114;
+    color: #f2f2f4;
+    border-color: #34343a;
+}
+
+.acdc-black-theme .acdc-sidebar-heading,
+.acdc-black-theme .acdc-field-label,
+.acdc-black-theme .dim-label {
+    color: #b8b8c2;
+    opacity: 1;
+}
+
+.acdc-black-theme .acdc-list-header,
+.acdc-black-theme .acdc-thumbnail,
+.acdc-black-theme .acdc-list-preview {
+    background-color: #1c1c20;
+    border-color: #34343a;
+}
+
+.acdc-black-theme .acdc-grid-cell:hover,
+.acdc-black-theme .acdc-details-list row:hover,
+.acdc-black-theme .acdc-tree-list row:hover,
+.acdc-black-theme .acdc-favorites-list row:hover {
+    background-color: #25252b;
+}
+
+.acdc-black-theme listview row:selected,
+.acdc-black-theme gridview child:selected,
+.acdc-black-theme .acdc-tree-list row:selected,
+.acdc-black-theme .acdc-favorites-list row:selected,
+.acdc-black-theme button:checked {
+    background-color: #244777;
+    color: #ffffff;
+}
+
+.acdc-black-theme notebook > header tab {
+    background-color: #151518;
+    color: #b7b7c0;
+    border-bottom: 2px solid transparent;
+}
+
+.acdc-black-theme notebook > header tab:checked {
+    background-color: #222227;
+    color: #ffffff;
+    border-bottom-color: #70a9f0;
+}
+
+.acdc-black-theme button,
+.acdc-black-theme menubutton > button,
+.acdc-black-theme entry,
+.acdc-black-theme searchentry,
+.acdc-black-theme spinbutton,
+.acdc-black-theme dropdown > button {
+    background-color: #242428;
+    color: #f2f2f4;
+    border: 1px solid #3b3b42;
+    border-radius: 6px;
+}
+
+.acdc-black-theme .acdc-icon-button,
+.acdc-black-theme .acdc-list-header button {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.acdc-black-theme button:hover,
+.acdc-black-theme menubutton > button:hover {
+    background-color: #34343c;
+    border-color: #555560;
+}
+
+.acdc-black-theme entry:focus,
+.acdc-black-theme searchentry:focus {
+    border-color: #70a9f0;
+}
+
+.acdc-black-theme popover > contents {
+    background-color: #202024;
+    color: #f2f2f4;
+    border: 1px solid #3b3b42;
+}
+
+.acdc-black-theme .acdc-viewer-canvas {
+    background-color: #09090b;
+}
+
+.acdc-black-theme .acdc-empty-icon,
+.acdc-black-theme .acdc-empty-text {
+    color: #9a9aa6;
+}
+
+.acdc-black-theme scrollbar slider {
+    background-color: #54545c;
+}
+
+.acdc-video-surface {
+    background: #000;
+}
+
+/* Windows 11 azul: surfaces, selections and dialogs share the same palette. */
+.acdc-windows11-blue-theme {
+    background-color: #edf4ff;
+    color: #193653;
+}
+.acdc-windows11-blue-theme .acdc-toolbar,
+.acdc-windows11-blue-theme .acdc-browser-toolbar,
+.acdc-windows11-blue-theme .acdc-viewer-toolbar,
+.acdc-windows11-blue-theme notebook > header {
+    background-color: #dceafb;
+    border-bottom-color: #abc7e8;
+}
+.acdc-windows11-blue-theme notebook > header tab {
+    background-color: #dceafb;
+    color: #345577;
+}
+.acdc-windows11-blue-theme notebook > header tab:checked {
+    background-color: #f8fbff;
+    color: #075bb3;
+    border-bottom-color: #1769c2;
+}
+.acdc-windows11-blue-theme .acdc-sidebar,
+.acdc-windows11-blue-theme .acdc-options-sidebar,
+.acdc-windows11-blue-theme .acdc-statusbar {
+    background-color: #e6f0fe;
+    color: #345577;
+    border-color: #bed2ed;
+}
+.acdc-windows11-blue-theme .acdc-list-header,
+.acdc-windows11-blue-theme .acdc-thumbnail,
+.acdc-windows11-blue-theme .acdc-list-preview,
+.acdc-windows11-blue-theme .acdc-viewer-canvas {
+    background-color: #edf4ff;
+    border-color: #bed2ed;
+}
+.acdc-windows11-blue-theme .dim-label,
+.acdc-windows11-blue-theme .acdc-sidebar-heading,
+.acdc-windows11-blue-theme .acdc-field-label {
+    color: #4c6582;
+}
+.acdc-windows11-blue-theme button,
+.acdc-windows11-blue-theme menubutton > button {
+    background-color: #f7fbff;
+    color: #193653;
+    border-color: #abc7e8;
+}
+.acdc-windows11-blue-theme button:hover,
+.acdc-windows11-blue-theme menubutton > button:hover,
+.acdc-windows11-blue-theme .acdc-context-action:hover,
+.acdc-windows11-blue-theme .acdc-grid-cell:hover,
+.acdc-windows11-blue-theme .acdc-tree-list row:hover,
+.acdc-windows11-blue-theme .acdc-details-list row:hover {
+    background-color: #d5e8ff;
+    color: #123d70;
+}
+.acdc-windows11-blue-theme button:checked,
+.acdc-windows11-blue-theme button:active,
+.acdc-windows11-blue-theme button.suggested-action,
+.acdc-windows11-blue-theme listview row:selected,
+.acdc-windows11-blue-theme gridview child:selected,
+.acdc-windows11-blue-theme .acdc-tree-list row:selected,
+.acdc-windows11-blue-theme .acdc-favorites-list row:selected {
+    background-color: #1769c2;
+    color: #ffffff;
+    border-color: #075bb3;
+}
+.acdc-windows11-blue-theme .acdc-icon-button {
+    background-color: transparent;
+    border-color: transparent;
+}
+.acdc-windows11-blue-theme entry,
+.acdc-windows11-blue-theme searchentry,
+.acdc-windows11-blue-theme spinbutton,
+.acdc-windows11-blue-theme dropdown > button,
+.acdc-windows11-blue-theme popover > contents {
+    background-color: #fafdff;
+    color: #193653;
+    border-color: #abc7e8;
+}
+.acdc-windows11-blue-theme scrollbar slider {
+    background-color: #759dc9;
+}
+.acdc-windows11-blue-theme scale highlight,
+.acdc-windows11-blue-theme switch:checked {
+    background-color: #1769c2;
+}
+.acdc-windows11-blue-theme .dim-label {
+    opacity: 1;
+}
+.acdc-windows11-blue-theme .acdc-options-sidebar row {
+    color: #193653;
+}
+.acdc-windows11-blue-theme .acdc-options-sidebar row:selected {
+    background-color: #1769c2;
+    color: #ffffff;
+}
+
+/* One Commander inspired blue-gray palette with Windows 11 controls. */
+.acdc-onecommander-theme {
+    background-color: #2e3440;
+    color: #eceff4;
+}
+.acdc-onecommander-theme .acdc-toolbar,
+.acdc-onecommander-theme .acdc-browser-toolbar,
+.acdc-onecommander-theme .acdc-viewer-toolbar,
+.acdc-onecommander-theme notebook > header {
+    background-color: #3b4252;
+    border-bottom-color: #59677e;
+}
+.acdc-onecommander-theme notebook > header tab {
+    background-color: #3b4252;
+    color: #d8dee9;
+}
+.acdc-onecommander-theme notebook > header tab:checked {
+    background-color: #434c5e;
+    color: #88c0d0;
+    border-bottom-color: #5e81ac;
+}
+.acdc-onecommander-theme .acdc-sidebar,
+.acdc-onecommander-theme .acdc-options-sidebar,
+.acdc-onecommander-theme .acdc-statusbar {
+    background-color: #323a49;
+    color: #d8dee9;
+    border-color: #4c566a;
+}
+.acdc-onecommander-theme .acdc-list-header,
+.acdc-onecommander-theme .acdc-thumbnail,
+.acdc-onecommander-theme .acdc-list-preview,
+.acdc-onecommander-theme .acdc-viewer-canvas {
+    background-color: #2e3440;
+    border-color: #4c566a;
+}
+.acdc-onecommander-theme .dim-label,
+.acdc-onecommander-theme .acdc-sidebar-heading,
+.acdc-onecommander-theme .acdc-field-label {
+    color: #b8c5d9;
+}
+.acdc-onecommander-theme button,
+.acdc-onecommander-theme menubutton > button {
+    background-color: #434c5e;
+    color: #eceff4;
+    border-color: #59677e;
+}
+.acdc-onecommander-theme button:hover,
+.acdc-onecommander-theme menubutton > button:hover,
+.acdc-onecommander-theme .acdc-context-action:hover,
+.acdc-onecommander-theme .acdc-grid-cell:hover,
+.acdc-onecommander-theme .acdc-tree-list row:hover,
+.acdc-onecommander-theme .acdc-details-list row:hover {
+    background-color: #4c566a;
+    color: #eceff4;
+}
+.acdc-onecommander-theme button:checked,
+.acdc-onecommander-theme button:active,
+.acdc-onecommander-theme button.suggested-action,
+.acdc-onecommander-theme listview row:selected,
+.acdc-onecommander-theme gridview child:selected,
+.acdc-onecommander-theme .acdc-tree-list row:selected,
+.acdc-onecommander-theme .acdc-favorites-list row:selected {
+    background-color: #5e81ac;
+    color: #ffffff;
+    border-color: #88c0d0;
+}
+.acdc-onecommander-theme .acdc-icon-button {
+    background-color: transparent;
+    border-color: transparent;
+}
+.acdc-onecommander-theme entry,
+.acdc-onecommander-theme searchentry,
+.acdc-onecommander-theme spinbutton,
+.acdc-onecommander-theme dropdown > button,
+.acdc-onecommander-theme popover > contents {
+    background-color: #353e4f;
+    color: #eceff4;
+    border-color: #59677e;
+}
+.acdc-onecommander-theme scrollbar slider {
+    background-color: #71839b;
+}
+.acdc-onecommander-theme scale highlight,
+.acdc-onecommander-theme switch:checked {
+    background-color: #5e81ac;
+}
+.acdc-onecommander-theme .dim-label {
+    opacity: 1;
+}
+.acdc-onecommander-theme .acdc-options-sidebar row {
+    color: #eceff4;
+}
+.acdc-onecommander-theme .acdc-options-sidebar row:selected {
+    background-color: #5e81ac;
+    color: #ffffff;
+}
+
+.acdc-onecommander-theme .acdc-browser-area,
+.acdc-onecommander-theme .acdc-grid,
+.acdc-onecommander-theme .acdc-details-list,
+.acdc-onecommander-theme .acdc-tree-list,
+.acdc-onecommander-theme .acdc-favorites-list,
+.acdc-onecommander-theme textview text {
+    background-color: #2e3440;
+    color: #eceff4;
+}
+.acdc-onecommander-theme button:focus-visible,
+.acdc-onecommander-theme entry:focus-visible {
+    outline-color: #88c0d0;
+}
+
+/* One compact density for context menus and toolbar menus, including submenus. */
+popover.menu > contents,
+.acdc-context-menu > contents {
+    padding: 3px;
+    border-radius: 6px;
+}
+popover.menu modelbutton,
+.acdc-context-menu modelbutton {
+    min-width: 190px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0 8px;
+    border: none;
+    border-radius: 3px;
+    font-weight: normal;
+}
+popover.menu modelbutton label,
+.acdc-context-menu modelbutton label {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+}
+popover.menu separator,
+.acdc-context-menu separator {
+    min-height: 1px;
+    margin: 2px 4px;
+    padding: 0;
+}
+
+
+/* Shared visual hierarchy. Keep the existing palettes and compact menu density. */
+.acdc-toolbar {
+    padding: 3px 2px;
+}
+.acdc-toolbar entry {
+    border-radius: 7px;
+    padding: 1px 9px;
+}
+.acdc-toolbar-title { font-size: 1em; font-weight: 700; }
+.acdc-icon-button { border-radius: 6px; }
+.acdc-app notebook > header {
+    background-color: alpha(@theme_fg_color, 0.025);
+    border-bottom: 1px solid alpha(@theme_fg_color, 0.10);
+    padding: 0 5px;
+}
+.acdc-app notebook > header tab {
+    min-height: 22px;
+    margin: 0 2px;
+    padding: 2px 9px;
+    border-radius: 5px 5px 0 0;
+    font-size: 0.95em;
+}
+.acdc-sidebar {
+    padding: 12px 8px 8px;
+    border-right: 1px solid alpha(@theme_fg_color, 0.08);
+}
+.acdc-sidebar-heading {
+    font-size: 0.85em;
+    font-weight: 600;
+}
+.acdc-sidebar .acdc-tree-list,
+.acdc-sidebar .acdc-favorites-list {
+    background-color: transparent;
+}
+.acdc-nav-switcher {
+    margin: 2px 0 4px;
+}
+.acdc-nav-switcher button {
+    min-height: 26px;
+    padding: 1px 5px;
+    font-size: 0.92em;
+}
+.acdc-tree-list row,
+.acdc-favorites-list row {
+    min-height: 30px;
+    border-radius: 5px;
+    margin: 1px 0;
+}
+.acdc-browser-toolbar {
+    padding: 3px 10px;
+}
+.acdc-browser-count {
+    font-size: 0.95em;
+    font-weight: 600;
+}
+.acdc-command-scroll {
+    border: none;
+    background: transparent;
+}
+.acdc-browser-toolbar button,
+.acdc-browser-toolbar menubutton > button,
+.acdc-browser-toolbar dropdown > button {
+    min-height: 26px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-size: 0.92em;
+}
+.acdc-view-switcher button {
+    min-width: 0;
+    padding: 1px 8px;
+}
+.acdc-grid {
+    padding: 4px;
+}
+.acdc-grid > child {
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 8px;
+}
+.acdc-grid > child:selected {
+    box-shadow: inset 0 0 0 2px alpha(@theme_selected_bg_color, 0.75);
+}
+.acdc-grid-cell {
+    padding: 2px;
+    margin: 0;
+    border-spacing: 0;
+    border-radius: 7px;
+}
+.acdc-thumbnail {
+    border-radius: 6px;
+    border-width: 1px;
+}
+.acdc-file-name {
+    font-weight: 400;
+    font-size: 0.95em;
+}
+.acdc-grid-cell .acdc-file-name {
+    margin: 0;
+    padding: 0;
+}
+.acdc-list-header {
+    min-height: 32px;
+}
+.acdc-list-header button {
+    padding: 2px 6px;
+    font-size: 0.9em;
+    font-weight: 600;
+}
+.acdc-details-list row {
+    border-radius: 4px;
+}
+.acdc-statusbar {
+    min-height: 20px;
+    padding: 2px 12px;
+    font-size: 0.85em;
+    color: alpha(@theme_fg_color, 0.65);
+}
+.acdc-viewer-meta .acdc-browser-count { font-weight: 500; }
+.acdc-viewer-meta .dim-label { font-size: 0.85em; }
+.acdc-video-controls {
+    padding: 5px 8px;
+    border-top: 1px solid alpha(@theme_fg_color, 0.10);
+    background-color: alpha(@theme_fg_color, 0.025);
+}
+.acdc-video-controls .acdc-icon-button { min-height: 26px; min-width: 26px; padding: 2px; }
+.acdc-options-sidebar { min-width: 158px; padding: 9px 6px; }
+.acdc-options-sidebar row {
+    min-height: 31px;
+    padding: 2px 8px;
+    margin: 2px 0;
+    border-radius: 6px;
+}
+.acdc-options-title { font-size: 1.45em; font-weight: 700; }
+.acdc-options-row {
+    min-height: 44px;
+    padding: 10px 0;
+}
+.acdc-options-row .dim-label { font-size: 0.92em; }
+.acdc-options-window dropdown > button {
+    min-height: 28px;
+    padding: 2px 10px;
+    border-radius: 6px;
+}
+.acdc-dialog entry { min-height: 30px; border-radius: 6px; }
+.acdc-dialog > box > box.dialog-action-area { padding: 8px 12px; }
+
+.acdc-viewer-toolbar flowbox > flowboxchild {
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+}
+.acdc-options-window switch {
+    min-width: 38px;
+    min-height: 20px;
+    padding: 0;
+    border: 1px solid alpha(@theme_fg_color, 0.15);
+    border-radius: 20px;
+    background-image: none;
+    background-color: alpha(@theme_fg_color, 0.12);
+}
+.acdc-options-window switch:checked {
+    background-color: @theme_selected_bg_color;
+    border-color: transparent;
+}
+.acdc-options-window switch slider {
+    min-width: 16px;
+    min-height: 16px;
+    margin: 2px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-image: none;
+    background-color: #fff;
+    box-shadow: 0 1px 2px alpha(#000, 0.20);
+}
+.acdc-onecommander-theme.acdc-options-window switch:checked { background-color: #5e81ac; }
+
+/* Vertical notebook tabs, connected to the navigation panel. */
+.acdc-navigation-tabs { border: none; }
+.acdc-app .acdc-navigation-tabs > header {
+    padding: 0;
+    margin: 0 5px 0 0;
+    border: none;
+    border-right: 1px solid alpha(@theme_fg_color, 0.14);
+    background: transparent;
+}
+.acdc-app .acdc-navigation-tabs > header tab {
+    min-height: 0;
+    min-width: 21px;
+    padding: 9px 4px;
+    margin: 1px 0;
+    border: none;
+    border-right: 2px solid transparent;
+    border-radius: 5px 0 0 5px;
+    background: transparent;
+    box-shadow: none;
+    color: alpha(@theme_fg_color, 0.65);
+    font-size: 0.95em;
+}
+.acdc-app .acdc-navigation-tabs > header tab:hover {
+    background-color: alpha(@theme_fg_color, 0.05);
+    color: @theme_fg_color;
+}
+.acdc-app .acdc-navigation-tabs > header tab:checked {
+    border-right-color: @theme_selected_bg_color;
+    background-color: alpha(@theme_selected_bg_color, 0.10);
+    color: @theme_fg_color;
+}
+.acdc-onecommander-theme .acdc-navigation-tabs > header tab:checked {
+    border-right-color: #88c0d0;
+    background-color: alpha(#88c0d0, 0.10);
+    color: #eceff4;
+}
+.acdc-favorites-list row { min-height: 32px; }
+.acdc-favorites-list label { font-weight: 500; }
+
+.acdc-app .acdc-navigation-tabs > stack {
+    background-color: transparent;
+    border: none;
+}
+
+.acdc-favorite-tools .acdc-icon-button {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 2px;
+}
+
+.acdc-shortcuts-list { background-color: transparent; }
+.acdc-folder-preview-badge { background-color: alpha(@theme_bg_color, 0.85); border-radius: 4px; padding: 3px; }
+.acdc-folder-favorite-badge { background-color: alpha(@theme_bg_color, 0.9); border-radius: 5px; padding: 2px; }
+.acdc-shortcuts-list row { min-height: 30px; border-radius: 5px; margin: 1px 0; }
+.acdc-place-heading { margin-top: 9px; margin-bottom: 3px; }
+.acdc-place-heading label { font-size: 0.85em; font-weight: 600; color: alpha(@theme_fg_color, 0.60); }
