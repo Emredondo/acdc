@@ -24,18 +24,24 @@ Navegador visual para Linux con libvips como generador de miniaturas. Usa contro
 
 ## Instalar en Debian 13 / XFCE
 
-Desde esta carpeta, ejecutar:
+Descargá el archivo `.deb` desde [Releases](https://github.com/Emredondo/acdc/releases) e instalalo con:
 
 ```sh
-./install.sh
+sudo apt install ./acdc_0.1.0-33_all.deb
 ```
 
-El instalador comprueba `gjs`, `gir1.2-gtk-4.0` y `gir1.2-gdkpixbuf-2.0`; si falta alguno, muestra el comando para instalarlo en Debian. Copia ACDC a `~/.local/share/acdc`, incluido su ícono de cámara vintage, crea `~/.local/bin/acdc` y agrega un lanzador al menú de aplicaciones. No requiere permisos de administrador cuando ya están presentes las dependencias. Para actualizar esta versión, volver a ejecutar `./install.sh`.
+Para instalar desde el código fuente, ejecutá lo siguiente desde esta carpeta:
+
+```sh
+sh install.sh
+```
+
+El instalador comprueba `gjs`, `gir1.2-gtk-4.0` y `gir1.2-gdkpixbuf-2.0`; si falta alguno, muestra el comando para instalarlo en Debian. Copia ACDC a `~/.local/share/acdc`, incluido su ícono de cámara vintage, crea `~/.local/bin/acdc` y agrega un lanzador al menú de aplicaciones. No requiere permisos de administrador cuando ya están presentes las dependencias. Para actualizar esta versión, volver a ejecutar `sh install.sh`.
 
 También se puede ejecutar sin instalar desde una sesión gráfica X11 o Wayland:
 
 ```sh
-./run.sh
+sh run.sh
 ```
 
 Se inicia en la última carpeta visitada o en la carpeta personal. El botón **Opciones** de la barra superior reúne los temas Sistema, Claro, Oscuro, Negro, Suave, Windows 11, Windows 11 azul y Windows 11 · One Commander, y recuerda la elección. El estado maximizado y las pestañas de visor abiertas se restauran al iniciar; se omiten los archivos que ya no existan. El árbol **Carpetas** se expande por demanda. Un doble clic en una carpeta cambia de ubicación; uno en una imagen abre una pestaña de visor nueva y uno en un video abre una pestaña de reproducción integrada. Las pestañas muestran el nombre completo y se desplazan cuando ya no caben. En **Organizar** se pueden crear carpetas, copiar archivos y árboles de carpetas, mover la selección, cancelar operaciones, renombrar un elemento y enviar la selección a la papelera con confirmación. Una imagen se puede abrir con una aplicación externa: la elegida queda guardada y se reutiliza con `Ctrl+E` desde el visor. La imagen seleccionada puede usarse como portada de la carpeta actual; ACDC conserva esa asociación en su configuración sin escribir dentro de la carpeta. Flechas izquierda/derecha, Re Pág/Av Pág y rueda recorren las imágenes dentro de la pestaña activa; Inicio y Fin saltan a la primera y última imagen del directorio. En video, Inicio y Fin saltan al primer y último video. El visor usa una sola decodificación por cambio, da prioridad a la imagen activa y adelanta las vecinas para acelerar la navegación. El visor permite ajustar a ventana (`0`), ver al 100 % (`1`), acercar o alejar (`+` y `-`), arrastrar la imagen ampliada con el botón derecho, rotar (`R`), voltear horizontalmente, ver los datos del archivo y usar pantalla completa (`F`). Desde el visor se puede iniciar una presentación con el botón de reproducción o `F5`: pantalla completa, fondo negro, avance automático, pausa (Espacio), duración ajustable, repetición y orden aleatorio. Escape o `F5` termina la presentación. **Buscar** combina nombre, extensión, tipo de archivo, tamaño, antigüedad, ancho y alto mínimos, y orientación de imagen; presioná Enter para incluir subcarpetas. La lectura de dimensiones se hace en un proceso auxiliar. Los resultados aparecen progresivamente y se pueden ver como miniaturas, abrir en su carpeta o consultar sus propiedades.
@@ -170,11 +176,11 @@ La versión 0.1.0-18 introdujo **libvips para miniaturas de imágenes y carpetas
 
 No hay caché persistente. Las miniaturas de fotos y carpetas del navegador se transfieren por tuberías en memoria; no crean una carpeta de imágenes generadas, ni en los directorios visitados ni en la caché del usuario. Los temporales del visor de alta resolución y de video conservan su funcionamiento previo y se eliminan al terminar.
 
-**Volver al generador anterior:** Opciones → Navegador → Generador de miniaturas → **Clásico**. La elección se aplica de inmediato y se guarda. Se puede volver a elegir **libvips** en el mismo lugar. La copia completa original, sin preferencias personales, está en `artifacts/stable-0.1.0-17`, con manifiesto SHA-256 y su paquete Debian original. `tools/restore-stable.sh` verifica esa copia y reinstala la versión anterior; acepta `--check` para verificarla sin instalar y respeta `ACDC_INSTALL_PREFIX` para ensayar la restauración.
+**Volver al generador anterior:** Opciones → Navegador → Generador de miniaturas → **Clásico**. La elección se aplica de inmediato y se guarda. Se puede volver a elegir **libvips** en el mismo lugar. En el respaldo local de desarrollo, la copia completa original está en `artifacts/stable-0.1.0-17`, con manifiesto SHA-256 y su paquete Debian original. `tools/restore-stable.sh` verifica esa copia y reinstala la versión anterior; acepta `--check` para verificarla sin instalar y respeta `ACDC_INSTALL_PREFIX` para ensayar la restauración.
 
-La instalación local incluye una copia privada de libvips 8.16.1 y cinco dependencias descargadas de los repositorios oficiales de Debian; el sistema no se modificó. Sus versiones y hashes están en `runtime/libvips/packages.json`, y los paquetes originales conservan documentación y licencias. El paquete Debian de prueba depende de `libvips-tools` del sistema y no incluye bibliotecas de una arquitectura concreta. Si no hay libvips, el generador clásico funciona como alternativa.
+La instalación local de prueba usaba una copia de libvips 8.16.1 y cinco dependencias descargadas de los repositorios oficiales de Debian. La publicación en GitHub usa los paquetes del sistema. Sus versiones y hashes están en `runtime/libvips/packages.json`, y los paquetes originales conservan documentación y licencias. El paquete Debian de prueba depende de `libvips-tools` del sistema y no incluye bibliotecas de una arquitectura concreta. Si no hay libvips, el generador clásico funciona como alternativa.
 
-La mejora no es uniforme: el banco sintético de ocho fotos de 12 MP por formato encontró PNG algo más rápido y WebP ligeramente más rápido, pero JPEG algo más lento frente al clásico con la misma transferencia en memoria. No se promete una mejora general ni se extrapola a todas las carpetas. Las mediciones están en `artifacts/libvips-benchmark.json`; `python3 tests/thumbnail-benchmark.py` permite repetirlas.
+La mejora no es uniforme: el banco sintético de ocho fotos de 12 MP por formato encontró PNG algo más rápido y WebP ligeramente más rápido, pero JPEG algo más lento frente al clásico con la misma transferencia en memoria. No se promete una mejora general ni se extrapola a todas las carpetas. Las mediciones originales se guardaron localmente en `artifacts/libvips-benchmark.json`; `python3 tests/thumbnail-benchmark.py` permite repetirlas.
 
 `python3 tests/vips-regression.py` comprueba orientación EXIF, transparencia, proporciones, nombres especiales, ausencia de archivos de miniaturas, alternativa clásica y cancelación. La prueba de escritorio de carpetas comprueba libvips real y el cambio de motor. La restauración completa se probó con una instalación temporal antes de entregar.
 
@@ -185,7 +191,7 @@ libvips pasa a ser el generador predeterminado de esta entrega, sin la etiqueta 
 
 La grilla reduce los márgenes propios y los que agrega GTK, dejando unos ocho píxeles horizontales entre las áreas de miniatura en la prueba de referencia. También compacta el nombre de archivo. Las vistas previas aprovechan el ancho disponible de cada columna con un área cuadrada, sin recortar ni deformar las imágenes. El deslizador mantiene su valor guardado como tamaño mínimo; la medida final se ajusta a la ventana y a la cantidad de columnas. La resolución solicitada se adapta al área y tiene un máximo de 864 px, dentro del presupuesto existente. Los cambios de ancho actualizan las celdas vinculadas sin reconstruir todo el listado.
 
-Se conservan dos copias completas con manifiestos SHA-256: `artifacts/stable-0.1.0-17` (antes de libvips) y `artifacts/stable-0.1.0-18` (libvips funcionando, antes de la grilla compacta, con su runtime local). `tools/restore-stable.sh --version 17` o `--version 18` reinstala la copia elegida sin reemplazar preferencias personales. Agregar `--check` sólo verifica su integridad. La omisión de `--version` conserva la elección anterior, 17.
+El espacio de desarrollo conserva dos copias locales completas con manifiestos SHA-256: `artifacts/stable-0.1.0-17` (antes de libvips) y `artifacts/stable-0.1.0-18` (libvips funcionando, antes de la grilla compacta, con su runtime local). `tools/restore-stable.sh --version 17` o `--version 18` reinstala la copia elegida sin reemplazar preferencias personales. Agregar `--check` sólo verifica su integridad. La omisión de `--version` conserva la elección anterior, 17.
 
 `python3 tests/grid-layout-smoke.py` verifica espacios, áreas cuadradas, ausencia de recortes y resolución acotada con tres tamaños de miniatura y dos anchos de ventana; guarda una captura y mediciones en `artifacts/grid-layout-after.*`. La referencia previa se conserva en `artifacts/grid-layout-before.*`.
 
