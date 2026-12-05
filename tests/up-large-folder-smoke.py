@@ -1,31 +1,97 @@
-import os,shutil,subprocess,tempfile
+"""Check selection and viewport when returning to a large parent directory."""
+import os
 from pathlib import Path
-source=Path(__file__).resolve().parents[1]
-case='''
-ACDC.prototype.updateBrowserThumbnails=function(){};
-const app=new Gtk.Application({application_id:'org.acdc.UpTest',flags:Gio.ApplicationFlags.NON_UNIQUE});
-app.connect('activate',()=>{
-const base=GLib.get_current_dir()+'/media', target=base+'/Carpeta 2400', cfg=readConfig();
-Object.assign(cfg,{lastFolder:target,rememberLastFolder:true,restoreTabs:false,openTabs:[],browserView:GLib.getenv('ACDC_TEST_VIEW') || 'grid',maximized:false});writeConfig(cfg);
-const ui=new ACDC(app); ui.window.set_default_size(1000,700);let phase=0,ticks=0,stamp=0;
-GLib.timeout_add(GLib.PRIORITY_DEFAULT,100,()=>{
- if(++ticks>200){ui.window.close();app.quit();throw Error('timeout '+phase);}
- if(phase===0&&!ui.scanLoading){ui.goUp();phase=1;}
- else if(phase===1&&!ui.scanLoading){stamp=GLib.get_monotonic_time();phase=2;}
- else if(phase===2&&GLib.get_monotonic_time()-stamp>1000000){
-  if(ui.selectedPaths()[0]!==target)throw Error('Wrong selection '+ui.selectedPaths());
-  const list=ui.config.browserView==='list', rows=list?ui.listThumbRows:ui.gridThumbRows, scroll=list?ui.listScroll:ui.gridScroll; const row=[...rows].find(r=>r._path===target&&r.get_mapped());
-  if(!row)throw Error('Selected folder not mapped');
-  const [ok,b]=row.compute_bounds(scroll); if(!ok||b.get_y()>=scroll.get_height()||b.get_y()+b.get_height()<=0)throw Error('Selected folder not visible '+b.get_y());
-  print('UP_LARGE_OK');ui.window.close();app.quit();return GLib.SOURCE_REMOVE;
- }return GLib.SOURCE_CONTINUE;});});app.run([]);
+import shutil
+import subprocess
+import tempfile
+
+source = Path(__file__).resolve().parents[1]
+case = '''
+ACDC.prototype.updateBrowserThumbnails = function () {};
+const app = new Gtk.Application({application_id: 'org.acdc.UpTest', flags: Gio.ApplicationFlags.NON_UNIQUE});
+app.connect('activate', () => {
+    const base = GLib.get_current_dir() + '/media';
+    const target = base + '/Carpeta 7400';
+    const cfg = readConfig();
+    Object.assign(cfg, {lastFolder: target, rememberLastFolder: true, restoreTabs: false,
+        openTabs: [], browserView: 'grid', maximized: false});
+    writeConfig(cfg);
+    const ui = new ACDC(app);
+    ui.window.set_default_size(1000, 700);
+    let phase = 0;
+    let ticks = 0;
+    let initialIndex = null;
+    const check = (condition, message) => {
+        if (condition) return;
+        ui.window.close();
+        app.quit();
+        throw Error(message);
+    };
+    const exactSelection = () => {
+        const paths = ui.selectedPaths();
+        return paths.length === 1 && paths[0] === target;
+    };
+    const targetInViewport = () => {
+        const list = ui.config.browserView === 'list';
+        const rows = list ? ui.listThumbRows : ui.gridThumbRows;
+        const scroll = list ? ui.listScroll : ui.gridScroll;
+        const row = [...rows].find(item => item._path === target && item.get_mapped());
+        if (!row) return false;
+        const [ok, bounds] = row.compute_bounds(scroll);
+        return ok && bounds.get_y() >= -1 && bounds.get_y() + bounds.get_height() <= scroll.get_height() + 1;
+    };
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+        check(++ticks < 500, 'Timed out in phase ' + phase);
+        if (phase === 0 && !ui.scanLoading) {
+            ui.goUp();
+            phase = 1;
+        } else if (phase === 1 && !ui.scanLoading && !ui.pendingBrowserFolder) {
+            check(exactSelection() && targetInViewport(), 'Cold return lost the exact folder in grid');
+            ui.openFolder(target);
+            ui.setBrowserView('list');
+            ui.setBrowserSort('name', true);
+            GLib.mkdir_with_parents(base + '/Carpeta 9000', 0o755);
+            ui.goUp();
+            check(ui.scanLoading && exactSelection(), 'Cached return waited for the disk scan');
+            initialIndex = ui.pendingBrowserFolderIndex;
+            phase = 2;
+        } else if (phase === 2 && !ui.scanLoading && !ui.pendingBrowserFolder) {
+            check(exactSelection() && targetInViewport(), 'Warm return lost the exact folder in list');
+            check(ui.pendingBrowserFolderIndex === initialIndex + 1, 'A new folder did not move the selected position');
+            ui.openFolder(target);
+            ui.goUp();
+            ui.openFolder(base + '/Carpeta 0000');
+            phase = 3;
+        } else if (phase === 3 && !ui.scanLoading) {
+            check(ui.folder === base + '/Carpeta 0000' && !ui.pendingBrowserFolder && !ui.selectedPaths().length,
+                'An older return changed the new folder or its selection');
+            print('UP_LARGE_OK: cold grid, immediate cached list, changed sorting position and rapid navigation');
+            ui.window.close();
+            app.quit();
+            return GLib.SOURCE_REMOVE;
+        }
+        return GLib.SOURCE_CONTINUE;
+    });
+});
+app.run([]);
 '''
-with tempfile.TemporaryDirectory(prefix='acdc-up-') as d:
- w=Path(d)
- for p in source.glob('*.js'): shutil.copy2(p,w/p.name)
- shutil.copy2(source/'style.css',w/'style.css');shutil.copytree(source/'assets',w/'assets')
- for i in range(2500):(w/'media'/f'Carpeta {i:04}').mkdir(parents=True)
- (w/'review.js').write_text((source/'main.js').read_text().split('const app = new Gtk.Application({application_id:')[0]+case)
- env=dict(os.environ,XDG_CONFIG_HOME=str(w/'config'),XDG_STATE_HOME=str(w/'state'),GSK_RENDERER='cairo',GDK_DISABLE='gl,vulkan,dmabuf')
- p=subprocess.run(['dbus-run-session','--','gjs','-m','review.js'],cwd=w,env=env,capture_output=True,text=True,timeout=40)
- print(p.stdout);assert p.returncode==0 and 'UP_LARGE_OK' in p.stdout,p.stderr
+with tempfile.TemporaryDirectory(prefix='acdc-up-') as directory:
+    work = Path(directory)
+    for path in source.glob('*.js'):
+        shutil.copy2(path, work / path.name)
+    shutil.copy2(source / 'style.css', work / 'style.css')
+    shutil.copytree(source / 'assets', work / 'assets')
+    media = work / 'media'
+    media.mkdir()
+    for index in range(8000):
+        (media / f'Carpeta {index:04}').mkdir()
+    for name in ('carpeta 7400', 'Carpéta 07400'):
+        (media / name).mkdir()
+    prefix = (source / 'main.js').read_text().split('const app = new Gtk.Application({application_id:')[0]
+    (work / 'review.js').write_text(prefix + case)
+    environment = dict(os.environ, XDG_CONFIG_HOME=str(work / 'config'), XDG_STATE_HOME=str(work / 'state'),
+                       GSK_RENDERER='cairo', GDK_DISABLE='gl,vulkan,dmabuf')
+    process = subprocess.run(['dbus-run-session', '--', 'gjs', '-m', 'review.js'], cwd=work,
+                             env=environment, capture_output=True, text=True, timeout=35)
+    assert process.returncode == 0 and 'UP_LARGE_OK' in process.stdout, process.stdout + process.stderr
+    print(process.stdout.strip())

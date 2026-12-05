@@ -17,10 +17,18 @@ app.connect('activate', () => {
     GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
         if (++ticks > 180) {app.quit(); throw Error('Favorite badge timeout in phase ' + phase);}
         if (ui.scanLoading) return GLib.SOURCE_CONTINUE;
-        if (phase === 0 && row('Con foto')?._picture.get_paintable() && row('Vacia') && row('foto.jpg') && !ui.thumbs.running) {
+        if (phase === 0 && row('Con foto')?._picture.get_paintable() &&
+            row('Con foto')._folderCount.get_mapped() && row('Vacia') && row('foto.jpg') && !ui.thumbs.running) {
             check(starred('Con foto') && !starred('Vacia') && !starred('foto.jpg'), 'Initial favorite markers incorrect');
-            check(row('Con foto')._folderBadge.get_visible(), 'Folder preview badge lost');
-            const texture = row('Con foto')._picture.get_paintable();
+            const favorite = row('Con foto');
+            check(favorite._folderBadge.get_visible(), 'Folder preview badge lost');
+            check(favorite._favoriteBadge.get_mapped() && favorite._folderCount.get_label() === '1',
+                'Favorite preview did not show both badges');
+            const [starMeasured, starBounds] = favorite._favoriteBadge.compute_bounds(favorite);
+            const [countMeasured, countBounds] = favorite._folderCount.compute_bounds(favorite);
+            check(starMeasured && countMeasured && starBounds.get_y() + starBounds.get_height() <= countBounds.get_y(),
+                'File count overlaps the favorite star');
+            const texture = favorite._picture.get_paintable();
             const requests = ui.browserThumbRequests.size;
             ui.config.favorites.push({name: 'Vacía', path: base + '/Vacia'});
             ui.refreshFavorites();

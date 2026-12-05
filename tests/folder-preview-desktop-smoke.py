@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory(prefix='acdc-folder-preview-ui-') as directory:
     draw.polygon([(0, 180), (90, 45), (220, 200)], fill='#467c76')
     draw.polygon([(100, 200), (230, 70), (320, 160), (320, 200)], fill='#315368')
     image.save(parent / 'Automatic' / 'landscape.png')
+    for index in range(130):
+        (parent / 'Automatic' / f'notes-{index}.txt').touch()
     Image.new('RGB', (80, 40), 'red').save(parent / 'Manual' / 'automatic.png')
     Image.new('RGB', (40, 80), '#bc9ceb').save(work / 'manual.png')
     image.save(parent / 'Nested' / 'Child' / 'nested.png')
@@ -52,8 +54,8 @@ Image.frombytes('RGB',(g.width,g.height),data.data,'raw','BGRX').save(sys.argv[2
         output, errors = process.communicate(timeout=35)
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGTERM)
-        process.communicate()
-        raise
+        output, errors = process.communicate()
+        raise AssertionError(output + errors) from None
     assert process.returncode == 0 and 'Folder preview desktop OK' in output, output + errors
     assert 'sweeping phase of GC' not in errors, errors
     assert screenshot.exists(), 'Preview screenshot missing'

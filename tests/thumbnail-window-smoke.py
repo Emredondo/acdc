@@ -26,10 +26,14 @@ const ui = {
     config: {thumbnailSize: 144, folderCovers: {}}, kindOf: () => 'image',
     browserThumbnailSource: ACDC.prototype.browserThumbnailSource,
     browserThumbnailPixels: ACDC.prototype.browserThumbnailPixels,
+    updateFolderCountTargets(rows) {
+        countTargets = [...rows].map(row => row._position);
+    },
     browserThumbRequests: new Map(),
     thumbs: {request(path, _size, callback) {requested.push(path); callback(null);},
         cancelOwner(owner) {cancelled.push(owner);}},
 };
+let countTargets;
 check(ui.browserThumbnailPixels() === 160, 'Normal-density thumbnail should match display size');
 scroll.get_scale_factor = () => 2;
 check(ui.browserThumbnailPixels() === 288, 'HiDPI thumbnail should retain full display resolution');
@@ -39,6 +43,7 @@ check(ui.browserThumbnailPixels() === 160, 'Small resize should reuse the same s
 ui.gridThumbnailSize = 0;
 ACDC.prototype.updateBrowserThumbnails.call(ui);
 check(requested.length === 14, `Expected 2 visible + 12 neighbors, got ${requested.length}`);
+check(countTargets.join(',') === '100,900', 'Folder counts included neighbors or stale rows');
 check(!requested.includes('/photo-500.jpg') && !requested.includes('/previous-folder.jpg'), 'Offscreen or stale row requested');
 check(offscreen._picture.value === null && stale._picture.value === null, 'Offscreen texture retained');
 ACDC.prototype.updateBrowserThumbnails.call(ui);
@@ -47,6 +52,7 @@ ui.window.is_active = false;
 const hiddenListRow = row(200, 0);
 ui.listThumbRows.add(hiddenListRow);
 ACDC.prototype.updateBrowserThumbnails.call(ui);
+check(countTargets.length === 0, 'Inactive browser kept counting files');
 check(requested.length === 14 && ui.browserThumbRequests.size === 0 && cancelled.length === 14,
     'Inactive browser continued thumbnail work');
 check([...ui.gridThumbRows].filter(item => item._position === 100 || item._position === 900)
