@@ -20,7 +20,7 @@ parser.add_argument('--output-dir', type=Path, default=SOURCE / 'dist')
 args = parser.parse_args()
 output_dir = args.output_dir.resolve()
 output_dir.mkdir(parents=True, exist_ok=True)
-output = output_dir / 'acdc_0.1.0-33_all.deb'
+output = output_dir / 'acdc_0.1.0-36_all.deb'
 
 with tempfile.TemporaryDirectory(prefix='acdc-deb-') as temporary:
     root = Path(temporary) / 'package'
@@ -70,13 +70,12 @@ StartupWMClass=org.acdc.Viewer
     (doc / 'README.gz').write_bytes(gzip.compress((SOURCE / 'README.md').read_bytes(), mtime=0))
     (doc / 'README.gz').chmod(0o644)
 
-    changelog = """acdc (0.1.0-33) unstable; urgency=medium
+    changelog = """acdc (0.1.0-36) unstable; urgency=medium
 
-  * Reutiliza la carga anticipada y el listado de medios al abrir fotos.
-  * Reduce el trabajo de las búsquedas y corrige dimensiones con orientación EXIF.
-  * Coordina el arranque de mpv con la carga de subtítulos y el cierre del video.
+  * Muestra la estrella de Favoritos arriba a la derecha de cada miniatura.
+  * Mantiene el contador de archivos visible abajo a la derecha.
 
- -- ACDC (local package) <acdc@example.invalid>  Wed, 02 Dec 2026 19:00:00 +0000
+ -- ACDC (local package) <acdc@example.invalid>  Sat, 05 Dec 2026 12:00:00 +0000
 """
     (doc / 'changelog.Debian.gz').write_bytes(gzip.compress(changelog.encode(), mtime=0))
     (doc / 'copyright').write_text(
@@ -111,7 +110,7 @@ Logs are stored in $XDG_STATE_HOME/acdc/.
     control = root / 'DEBIAN'
     control.mkdir()
     (control / 'control').write_text(f'''Package: acdc
-Version: 0.1.0-33
+Version: 0.1.0-36
 Section: graphics
 Priority: optional
 Architecture: all
