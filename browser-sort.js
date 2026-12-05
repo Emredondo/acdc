@@ -33,5 +33,7 @@ export function compareBrowserPaths(left, right, options) {
     }
     if (!result) result = collator.compare(nameOf(left), nameOf(right));
     if (!result) result = collator.compare(left, right);
+    // Case, accents and numeric padding can compare equal for distinct paths.
+    if (!result) result = left < right ? -1 : left > right ? 1 : 0;
     return descending ? -result : result;
 }

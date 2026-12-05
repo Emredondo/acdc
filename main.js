@@ -20,6 +20,7 @@ const IMAGE = /\.(jpe?g|jfif|png|apng|gif|webp|bmp|tiff?|ico|avif|heic|heif|svg|
 const VIDEO = /\.(mp4|mkv|webm|mov|avi|m4v)$/i;
 const COPIED_FILES = 'x-special/gnome-copied-files';
 const FILE_URIS = 'text/uri-list';
+const FILE_COUNT_FORMAT = new Intl.NumberFormat('es-AR');
 const SORT_CHOICES = [
     ['name', 'Nombre'], ['modified', 'Fecha de modificación'], ['size', 'Tamaño'],
     ['type', 'Tipo'], ['extension', 'Extensión'],
@@ -86,6 +87,9 @@ class ACDC {
         this.thumbs = new ThumbnailService(this.log, this.config.thumbnailBackend);
         this.folder = null;
         this.folderCache = new Map();
+        this.folderCountCache = new Map();
+        this.folderCountJobs = new Map();
+        this.folderCountTargets = new Map();
         this.quickFolderQuery = "";
         this.pendingQuickFolderOpen = null;
         this.folderHistory = [];
@@ -525,7 +529,7 @@ class ACDC {
         logo.set_halign(Gtk.Align.START);
         about.append(logo);
         about.append(new Gtk.Label({label: 'ACDC', xalign: 0, css_classes: ['acdc-options-title']}));
-        about.append(new Gtk.Label({label: 'Versión 0.1.0-33 · libvips', xalign: 0, selectable: true}));
+        about.append(new Gtk.Label({label: 'Versión 0.1.0-36 · libvips', xalign: 0, selectable: true}));
         about.append(new Gtk.Label({label: 'Explorá tus carpetas, organizá tus fotos y reproducí videos con subtítulos en una misma aplicación.',
             xalign: 0, wrap: true, max_width_chars: 52}));
         about.append(new Gtk.Separator({orientation: Gtk.Orientation.HORIZONTAL}));
@@ -636,6 +640,7 @@ class ACDC {
         if (this.config.browserView === view) return;
         this.config.browserView = view;
         this.thumbnailControls.set_visible(view === 'grid');
+        if (this.pendingBrowserFolder) this.resetBrowserScroll();
         this.scheduleBrowserThumbnails();
         this.save();
     }
@@ -1498,12 +1503,21 @@ class ACDC {
                 css_classes: ['acdc-file-name']});
             const thumbOverlay = new Gtk.Overlay({child: thumb});
             const favoriteBadge = this.favoriteBadge(18);
+            favoriteBadge.set_valign(Gtk.Align.START);
+            favoriteBadge.set_margin_top(6);
+            favoriteBadge.set_margin_bottom(0);
+            favoriteBadge.set_margin_end(6);
             thumbOverlay.add_overlay(favoriteBadge);
+            const folderCount = new Gtk.Label({halign: Gtk.Align.END, valign: Gtk.Align.END,
+                margin_end: 6, margin_bottom: 6, can_target: false, visible: false,
+                css_classes: ['acdc-folder-file-count']});
+            thumbOverlay.add_overlay(folderCount);
             cell.append(thumbOverlay);
             cell.append(label);
             cell._thumb = thumb;
             cell._picture = picture;
             cell._folderBadge = folderBadge;
+            cell._folderCount = folderCount;
             cell._favoriteBadge = favoriteBadge;
             cell._icon = icon;
             cell._label = label;
@@ -1541,6 +1555,7 @@ class ACDC {
             const kind = this.kindOf(path);
             cell._path = path;
             cell._isFolder = kind === 'folder';
+            this.showFolderFileCount(cell, cell._isFolder ? this.cachedFolderFileCount(path) : null);
             this.updateFolderFavoriteBadge(cell);
             cell._position = item.get_position();
             this.gridThumbRows.add(cell);
@@ -1571,6 +1586,7 @@ class ACDC {
             this.folderIconWidgets.delete(cell._folderBadge);
             cell._path = null;
             cell._isFolder = false;
+            this.showFolderFileCount(cell, null);
             cell._favoriteBadge.set_visible(false);
             cell._thumbnailPath = null;
             cell._position = -1;
@@ -1596,7 +1612,11 @@ class ACDC {
         this.gridScroll.get_vadjustment().connect('value-changed', () => this.scheduleBrowserThumbnails());
         this.gridScroll.get_vadjustment().connect('changed', () => this.updateGridColumnLimit());
         this.gridScroll.get_hadjustment().connect('changed', () => this.updateGridColumnLimit());
-        this.gridScroll.connect('map', () => { this.updateGridColumnLimit(); this.scheduleBrowserThumbnails(); });
+        this.gridScroll.connect('map', () => {
+            this.updateGridColumnLimit();
+            if (this.config.browserView === 'grid' && this.pendingBrowserFolder) this.resetBrowserScroll();
+            this.scheduleBrowserThumbnails();
+        });
         this.gridScroll.connect('notify::scale-factor', () => this.scheduleBrowserThumbnails());
         this.fileViews.add_titled(this.gridScroll, 'grid', 'Miniaturas');
         this.fileViews.add_titled(this.buildListView(selection), 'list', 'Lista');
@@ -1774,7 +1794,10 @@ class ACDC {
         this.listView = list;
         this.watchBrowserScroll(this.listScroll);
         this.listScroll.get_vadjustment().connect('value-changed', () => this.scheduleBrowserThumbnails());
-        this.listScroll.connect('map', () => this.scheduleBrowserThumbnails());
+        this.listScroll.connect('map', () => {
+            if (this.config.browserView === 'list' && this.pendingBrowserFolder) this.resetBrowserScroll();
+            this.scheduleBrowserThumbnails();
+        });
         pane.append(this.listScroll);
         return pane;
     }
@@ -1839,6 +1862,7 @@ class ACDC {
         for (const request of this.browserThumbRequests?.values() || [])
             this.thumbs.cancelOwner(request.owner);
         this.browserThumbRequests?.clear();
+        this.updateFolderCountTargets([]);
     }
 
     updateBrowserThumbnails() {
@@ -1862,6 +1886,7 @@ class ACDC {
                 }
             }
         }
+        this.updateFolderCountTargets(view === 'grid' ? visibleRows : []);
         const desired = new Map();
         if (view && visible.length) {
             const first = Math.min(...visible);
@@ -1909,6 +1934,95 @@ class ACDC {
                         this.showBrowserThumbnail(request.view, row, texture);
             }, false, request.kind, '', owner);
         }
+    }
+
+    showFolderFileCount(row, count) {
+        count ??= null;
+        if (row._shownFolderFileCount === count) return;
+        row._shownFolderFileCount = count;
+        const badge = row._folderCount;
+        badge.set_visible(count !== null);
+        if (count === null) return;
+        const number = FILE_COUNT_FORMAT.format(count);
+        badge.set_label(number);
+        badge.update_property([Gtk.AccessibleProperty.LABEL], [`${number} ${count === 1 ? 'archivo' : 'archivos'}`]);
+    }
+
+    cachedFolderFileCount(path) {
+        const entry = this.folderCountCache.get(path);
+        if (entry?.expires > GLib.get_monotonic_time()) return entry.count;
+        this.folderCountCache.delete(path);
+        return undefined;
+    }
+
+    rememberFolderFileCount(path, count) {
+        this.folderCountCache.delete(path);
+        this.folderCountCache.set(path, {count, expires: GLib.get_monotonic_time() + 60 * 1000000});
+        if (this.folderCountCache.size > 256)
+            this.folderCountCache.delete(this.folderCountCache.keys().next().value);
+    }
+
+    updateFolderCountTargets(rows) {
+        const targets = new Map();
+        for (const row of rows) {
+            if (!row._isFolder) continue;
+            const path = row._path;
+            const previous = this.folderCountTargets.get(path);
+            const count = previous === undefined ? this.cachedFolderFileCount(path) : previous;
+            targets.set(path, count);
+            this.showFolderFileCount(row, count);
+        }
+        this.folderCountTargets = targets;
+        for (const [path, cancellable] of this.folderCountJobs)
+            if (!targets.has(path)) cancellable.cancel();
+        this.pumpFolderFileCounts();
+    }
+
+    pumpFolderFileCounts() {
+        if (this.closing) return;
+        for (const [path, count] of this.folderCountTargets) {
+            if (this.folderCountJobs.size >= 2) break;
+            if (count !== undefined || this.folderCountJobs.has(path)) continue;
+            const cancellable = new Gio.Cancellable();
+            this.folderCountJobs.set(path, cancellable);
+            this.readFolderFileCount(path, cancellable, result => {
+                this.folderCountJobs.delete(path);
+                if (!this.closing && !cancellable.is_cancelled() && this.folderCountTargets.has(path)) {
+                    this.rememberFolderFileCount(path, result);
+                    this.folderCountTargets.set(path, result);
+                    for (const row of this.gridThumbRows)
+                        if (row._path === path) this.showFolderFileCount(row, result);
+                }
+                this.pumpFolderFileCounts();
+            });
+        }
+    }
+
+    readFolderFileCount(path, cancellable, done) {
+        const file = Gio.File.new_for_path(path);
+        const priority = GLib.PRIORITY_LOW;
+        file.enumerate_children_async('standard::type', Gio.FileQueryInfoFlags.NONE, priority, cancellable, (source, result) => {
+            let enumerator;
+            try { enumerator = source.enumerate_children_finish(result); }
+            catch (_) { done(null); return; }
+            let count = 0;
+            const finish = value => {
+                this.closeEnumerator(enumerator);
+                done(value);
+            };
+            const next = () => enumerator.next_files_async(128, priority, cancellable, (source, result) => {
+                let infos;
+                try { infos = source.next_files_finish(result); }
+                catch (_) { finish(null); return; }
+                if (cancellable.is_cancelled()) { finish(null); return; }
+                if (!infos.length) { finish(count); return; }
+                for (const info of infos)
+                    if (info.get_file_type() === Gio.FileType.REGULAR) count++;
+                next();
+            });
+            if (cancellable.is_cancelled()) finish(null);
+            else next();
+        });
     }
 
     ensureSubfolders(node, callback = null) {
@@ -2070,6 +2184,7 @@ class ACDC {
         this.updateShortcutSelection();
         this.pendingBrowserFolder = selectFolder;
         this.pendingBrowserFolderIndex = null;
+        this.browserReveal = null;
         this.pinBrowserToTop = !selectFolder;
         this.dimensionSerial = (this.dimensionSerial || 0) + 1;
         this.dimensionCursor = 0;
@@ -2087,6 +2202,7 @@ class ACDC {
         const started = GLib.get_monotonic_time();
         const scanned = [], kinds = new Map(), metadata = new Map();
         let hasSubfolders = false;
+        let regularFiles = 0;
         this.entries = cached ? cached.entries : [];
         this.kinds = cached ? cached.kinds : kinds;
         this.fileMetadata = cached ? cached.metadata : metadata;
@@ -2096,7 +2212,10 @@ class ACDC {
         const cancellable = new Gio.Cancellable();
         this.folderScanCancellable = cancellable;
         this.clearBrowserThumbnailRequests();
-        if (refreshing) this.thumbs.invalidateFolderPreviews();
+        if (refreshing) {
+            this.thumbs.invalidateFolderPreviews();
+            this.folderCountCache.clear();
+        }
         this.scanLoading = true;
         for (const state of this.viewerTabs.values())
             if (GLib.path_get_dirname(state.path) === this.folder) {
@@ -2110,7 +2229,7 @@ class ACDC {
         const publish = () => {
             if (cached || published === scanned.length) return;
             const added = scanned.slice(published);
-            this.entries.push(...added);
+            for (const path of added) this.entries.push(path);
             const criteria = this.searchCriteria();
             const filtering = !!criteria.quickFolder || this.hasAdvancedSearchCriteria(criteria);
             const matches = added.filter(path =>
@@ -2147,6 +2266,7 @@ class ACDC {
                     if (!unchanged) this.refreshGrid();
                 } else publish();
                 this.rememberFolderListing(this.folder);
+                this.rememberFolderFileCount(this.folder, regularFiles);
                 const elapsed = Math.round((GLib.get_monotonic_time() - started) / 1000);
                 this.log.write('INFO', `Carpeta cargada: ${scanned.length} elementos en ${elapsed} ms${cached ? ' (vista previa en memoria)' : ''}`);
                 const criteria = this.searchCriteria();
@@ -2155,15 +2275,6 @@ class ACDC {
             }
             this.updateOnlyFavoritesAvailability(error && cached ? undefined : hasSubfolders);
             this.resetBrowserScroll();
-            if (this.pendingBrowserFolder) {
-                const target = this.pendingBrowserFolder;
-                // GTK may adjust scrolling after laying out its virtual rows.
-                for (const delay of [100, 350]) GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
-                    if (!this.closing && serial === this.scanSerial && this.pendingBrowserFolder === target)
-                        this.resetBrowserScroll();
-                    return GLib.SOURCE_REMOVE;
-                });
-            }
             this.updateGridStatus();
             this.refreshMediaNavigationFromBrowser();
             for (const state of this.viewerTabs.values())
@@ -2198,6 +2309,7 @@ class ACDC {
                         for (const info of infos) {
                             const path = file.get_child(info.get_name()).get_path();
                             const type = info.get_file_type();
+                            if (type === Gio.FileType.REGULAR) regularFiles++;
                             const contentType = info.get_attribute_string('standard::fast-content-type');
                             const mime = contentType ? Gio.content_type_get_mime_type(contentType) || '' : '';
                             const kind = type === Gio.FileType.DIRECTORY ||
@@ -2217,7 +2329,10 @@ class ACDC {
                         }
                         // Let GTK display the first batch; combine later updates to avoid
                         // re-sorting and relaying out thousands of rows for every disk batch.
-                        if (!published || GLib.get_monotonic_time() - lastPublish >= 120000) publish();
+                        // For a cold return, publish once with the complete order so the
+                        // target keeps its position when GTK lays out the virtual rows.
+                        if (!this.pendingBrowserFolder && (!published || GLib.get_monotonic_time() - lastPublish >= 120000))
+                            publish();
                         next();
                     } catch (error) {
                         this.closeEnumerator(enumerator);
@@ -2615,6 +2730,7 @@ class ACDC {
             folder = parent;
         }
         const affected = new Set(locations);
+        for (const path of affected) this.folderCountCache.delete(path);
         const nodes = new Set();
         const collect = node => {
             if (!node || nodes.has(node)) return;
@@ -2958,7 +3074,7 @@ class ACDC {
 
     appendBrowserMatches(matches) {
         if (!matches.length) return;
-        this.visible.push(...matches);
+        for (const path of matches) this.visible.push(path);
         this.addVisibleFileSizes(matches);
         this.gridModel.splice(this.gridModel.get_n_items(), 0, matches);
     }
@@ -2975,41 +3091,30 @@ class ACDC {
     }
 
     watchBrowserScroll(scroll) {
-        const input = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL);
-        input.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
-        input.connect('scroll', () => {
+        const cancel = () => {
             this.pinBrowserToTop = false;
             this.pendingBrowserFolder = null;
+            this.browserReveal = null;
             return false;
-        });
+        };
+        const input = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL);
+        input.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
+        input.connect('scroll', cancel);
         scroll.add_controller(input);
         const click = Gtk.GestureClick.new();
         click.set_button(0);
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
-        click.connect('pressed', () => { this.pinBrowserToTop = false; this.pendingBrowserFolder = null; });
+        click.connect('pressed', cancel);
         scroll.add_controller(click);
         const keys = Gtk.EventControllerKey.new();
         keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE);
-        keys.connect('key-pressed', () => { this.pinBrowserToTop = false; this.pendingBrowserFolder = null; return false; });
+        keys.connect('key-pressed', cancel);
         scroll.add_controller(keys);
     }
 
     resetBrowserScroll() {
         if (this.pendingBrowserFolder) {
-            // Wait for the final sorted listing; partial batches keep moving the target.
-            if (this.scanLoading) return;
-            const count = this.sortedModel.get_n_items();
-            let index = this.pendingBrowserFolderIndex;
-            if (index === null || index >= count ||
-                this.sortedModel.get_item(index)?.get_string() !== this.pendingBrowserFolder) {
-                for (index = 0; index < count; index++)
-                    if (this.sortedModel.get_item(index).get_string() === this.pendingBrowserFolder) break;
-                this.pendingBrowserFolderIndex = index < count ? index : null;
-                if (index === count) return;
-            }
-            this.gridSelection.select_item(index, true);
-            const view = this.config.browserView === 'list' ? this.listView : this.gridView;
-            view.scroll_to(index, Gtk.ListScrollFlags.NONE, null);
+            this.revealBrowserPath();
             return;
         }
         if (!this.pinBrowserToTop) return;
@@ -3021,12 +3126,75 @@ class ACDC {
         }
     }
 
+    findBrowserPosition(path) {
+        if (!this.kinds.has(path)) return null;
+        const cached = this.pendingBrowserFolderIndex;
+        if (cached !== null && this.sortedModel.get_item(cached)?.get_string() === path) return cached;
+        let first = 0;
+        let last = this.sortedModel.get_n_items();
+        while (first < last) {
+            const position = Math.floor((first + last) / 2);
+            const candidate = this.sortedModel.get_item(position).get_string();
+            if (candidate === path) return position;
+            if (compareBrowserPaths(candidate, path, this.browserSortOptions) < 0) first = position + 1;
+            else last = position;
+        }
+        return null;
+    }
+
+    revealBrowserPath() {
+        const path = this.pendingBrowserFolder;
+        const showingCachedListing = this.folderCache.get(this.folder)?.entries === this.entries;
+        if ((this.scanLoading && !showingCachedListing) || this.sortedModel.get_pending()) return;
+        const index = this.pendingBrowserFolderIndex = this.findBrowserPosition(path);
+        if (index === null) {
+            if (!this.scanLoading) this.pendingBrowserFolder = null;
+            this.browserReveal = null;
+            return;
+        }
+        if (!this.gridSelection.is_selected(index)) this.gridSelection.select_item(index, true);
+        const list = this.config.browserView === 'list';
+        const view = list ? this.listView : this.gridView;
+        const scroll = list ? this.listScroll : this.gridScroll;
+        const rows = list ? this.listThumbRows : this.gridThumbRows;
+        if (!view.get_mapped()) return;
+        if (this.browserReveal?.view === view && this.browserReveal?.index === index) return;
+        const reveal = this.browserReveal = {view, index};
+        let frames = 0;
+        view.scroll_to(index, Gtk.ListScrollFlags.NONE, null);
+        view.add_tick_callback(() => {
+            if (this.closing || this.browserReveal !== reveal || this.pendingBrowserFolder !== path)
+                return GLib.SOURCE_REMOVE;
+            const row = [...rows].find(item => item._path === path && item._position === index && item.get_mapped());
+            if (row) {
+                const [ok, bounds] = row.compute_bounds(scroll);
+                const y = bounds.get_y();
+                const height = bounds.get_height();
+                const viewport = scroll.get_height();
+                if (ok && y >= -1 && (y + height <= viewport + 1 || height >= viewport && y < viewport)) {
+                    this.browserReveal = null;
+                    if (!this.scanLoading) this.pendingBrowserFolder = null;
+                    return GLib.SOURCE_REMOVE;
+                }
+            }
+            // Tick callbacks run before layout. Check again after GTK applies the scroll.
+            if (++frames === 8) {
+                this.browserReveal = null;
+                if (!this.scanLoading) this.pendingBrowserFolder = null;
+                return GLib.SOURCE_REMOVE;
+            }
+            view.scroll_to(index, Gtk.ListScrollFlags.NONE, null);
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
     updateQuickFolderFilter() {
         const query = this.quickFolderSearch.get_text().trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
         if (query === this.quickFolderQuery) return;
         this.quickFolderQuery = query;
         this.pendingQuickFolderOpen = null;
         this.pendingBrowserFolder = null;
+        this.browserReveal = null;
         this.pinBrowserToTop = true;
         this.log.event('quick-folder-filter', {folder: this.folder, query});
         this.searchFiltersChanged();
@@ -4970,7 +5138,7 @@ class ACDC {
 
     diagnosticsText() {
         const display = Gdk.Display.get_default();
-        return `ACDC 0.1.0-33\nGTK ${Gtk.get_major_version()}.${Gtk.get_minor_version()}\n` +
+        return `ACDC 0.1.0-36\nGTK ${Gtk.get_major_version()}.${Gtk.get_minor_version()}\n` +
             `Miniaturas: ${this.thumbs.backend === 'libvips' && this.thumbs.vips ? 'libvips' : 'Clásico'}; caché sólo en memoria\n` +
             `Sesión: ${display ? display.get_name() : 'sin pantalla'}\n` +
             `Registro: ${this.log.sessionId}\nCarpeta de registros: ${this.log.root}\n` +

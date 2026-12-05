@@ -1,4 +1,4 @@
-# ACDC 0.1.0-33
+# ACDC 0.1.0-36
 
 ACDC es un navegador de imágenes y videos para Linux. Su nombre es un doble homenaje a ACDSee, uno de los pioneros en la administración de imágenes, y a AC/DC, una de las grandes bandas de rock de la historia.
 
@@ -10,15 +10,17 @@ Al copiar una sola foto, el portapapeles ofrece el archivo original y una imagen
 
 El botón **Solo Favoritos** muestra las carpetas favoritas dentro de la carpeta actual y se desactiva al cambiar de ubicación. Una estrella junto al contador identifica la carpeta actual si es favorita. **Todo** incluye también otros archivos, que se abren con su aplicación predeterminada. Los dispositivos utilizan un ícono alternativo cuando el indicado por el sistema no está disponible.
 
-Al subir de carpeta, el navegador espera a que se cargue y ordene el directorio padre para seleccionar y mostrar la carpeta de origen.
+Al subir de carpeta, el navegador selecciona y muestra la carpeta de origen. Si el directorio superior está en memoria, recupera la posición mientras verifica el contenido en segundo plano. Si el listado cambió, ajusta la posición al orden actualizado.
 
 El navegador evita procesar filtros vacíos y reutiliza los parámetros de orden. Las secuencias abiertas desde el navegador recuerdan el tipo de sus archivos para evitar consultas al disco al recorrerlas desde otra carpeta.
+
+Las miniaturas de carpeta muestran, abajo a la derecha, cuántos archivos contiene directamente la carpeta. El contador incluye fotos, videos y otros archivos. Se calcula en segundo plano para las miniaturas visibles.
 
 Las miniaturas de la cuadrícula se generan según el tamaño y la escala de la pantalla. Se agrupan los tamaños cercanos para evitar trabajo innecesario al redimensionar; siguen almacenándose únicamente en memoria.
 
 Las miniaturas ya visibles permanecen en pantalla al abrir Opciones o Favoritos; la generación pendiente se pausa hasta recuperar el foco.
 
-Las carpetas guardadas como favoritas muestran una estrella en las vistas de miniaturas y lista; se actualiza al agregar, editar, importar o quitar favoritos.
+Las carpetas guardadas como favoritas muestran una estrella arriba a la derecha de la miniatura y junto a la vista previa en lista; se actualiza al agregar, editar, importar o quitar favoritos.
 
 Navegador visual para Linux con libvips como generador de miniaturas. Usa controles GTK 4; las carpetas del usuario son la fuente de verdad.
 
@@ -27,7 +29,7 @@ Navegador visual para Linux con libvips como generador de miniaturas. Usa contro
 Descargá el archivo `.deb` desde [Releases](https://github.com/Emredondo/acdc/releases) e instalalo con:
 
 ```sh
-sudo apt install ./acdc_0.1.0-33_all.deb
+sudo apt install ./acdc_0.1.0-36_all.deb
 ```
 
 Para instalar desde el código fuente, ejecutá lo siguiente desde esta carpeta:

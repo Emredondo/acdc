@@ -1065,6 +1065,15 @@ popover.menu separator,
 
 .acdc-shortcuts-list { background-color: transparent; }
 .acdc-folder-preview-badge { background-color: alpha(@theme_bg_color, 0.85); border-radius: 4px; padding: 3px; }
+.acdc-folder-file-count {
+    background-color: rgba(19, 22, 28, 0.86);
+    color: #fff;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 0.85em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
 .acdc-folder-favorite-badge { background-color: alpha(@theme_bg_color, 0.9); border-radius: 5px; padding: 2px; }
 .acdc-shortcuts-list row { min-height: 30px; border-radius: 5px; margin: 1px 0; }
 .acdc-place-heading { margin-top: 9px; margin-bottom: 3px; }
