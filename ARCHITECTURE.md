@@ -78,3 +78,11 @@ El descubrimiento del ejecutable admite instalación del sistema o el runtime pr
 Se anulan margen y padding nativos de `gridview > child`, se reduce cada celda a margen de dos píxeles/padding de dos y se elimina el margen CSS del contenedor y el rótulo. `updateGridColumnLimit` conserva el límite de columnas para virtualización y calcula la altura de vista previa a partir del ancho disponible. El ancho mínimo sigue siendo el valor configurado; al distribuir el espacio GTK entrega celdas cuadradas con una separación horizontal de ocho píxeles en la prueba de referencia.
 
 Sólo cuando cambia la medida se actualiza el tamaño de las filas vinculadas y se agenda la actualización de miniaturas. `browserThumbnailPixels` solicita el doble de la medida de dibujo con techo de 864 px, de modo que el aumento visual no habilita decodificaciones del visor completo ni cambia los presupuestos de la caché o la cantidad de workers.
+
+### Ordenación y navegación desde 0.1.0-37
+
+En el navegador normal, `visible` contiene las rutas ordenadas que se envían a GTK. El modelo `Gtk.SortListModel` deja pasar ese orden. Los resultados progresivos de búsquedas recursivas o por dimensiones activan el comparador de GTK para insertar lotes pequeños sin reemplazar filas existentes. En ese caso, el modelo determina el orden de selección y reproducción. Las dos modalidades usan `compareBrowserPaths`.
+
+Las secuencias de reproducción de 512 elementos o más comparten un índice por arreglo. Cada cambio de orden o filtro produce una secuencia nueva. Una referencia débil permite liberar el índice junto con su secuencia.
+
+El cambio de tamaño de miniatura actualiza las celdas vinculadas y conserva la selección. El navegador cancela en conjunto las solicitudes que salieron de la pantalla y mantiene las que todavía necesita otro consumidor. Al volver a una carpeta en memoria se cotejan el tipo, el tamaño y la fecha de modificación con precisión de microsegundos cuando el disco la informa.

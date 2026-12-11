@@ -1,4 +1,4 @@
-# ACDC 0.1.0-36
+# ACDC 0.1.0-37
 
 ACDC es un navegador de imágenes y videos para Linux. Su nombre es un doble homenaje a ACDSee, uno de los pioneros en la administración de imágenes, y a AC/DC, una de las grandes bandas de rock de la historia.
 
@@ -29,7 +29,7 @@ Navegador visual para Linux con libvips como generador de miniaturas. Usa contro
 Descargá el archivo `.deb` desde [Releases](https://github.com/Emredondo/acdc/releases) e instalalo con:
 
 ```sh
-sudo apt install ./acdc_0.1.0-36_all.deb
+sudo apt install ./acdc_0.1.0-37_all.deb
 ```
 
 Para instalar desde el código fuente, ejecutá lo siguiente desde esta carpeta:

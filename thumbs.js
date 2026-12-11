@@ -113,18 +113,33 @@ export class ThumbnailService {
     }
 
     cancelOwner(owner) {
-        for (const job of this.pending.values()) {
-            job.callbacks = job.callbacks.filter(item => item.owner !== owner);
+        this.cancelOwners(new Set([owner]));
+    }
+
+    cancelOwners(owners) {
+        if (!owners.size) return;
+        for (const job of [...this.queue, ...this.active]) {
+            if (!job.callbacks.some(item => owners.has(item.owner))) continue;
+            job.callbacks = job.callbacks.filter(item => !owners.has(item.owner));
             if (job.callbacks.length) continue;
-            const index = this.queue.indexOf(job);
-            if (index >= 0) {
-                this.queue.splice(index, 1);
-                this.pending.delete(job.key);
-            } else if (job.proc) {
-                job.cancelled = true;
-                this.pending.delete(job.key);
-                try { job.proc.force_exit(); } catch (_) {}
-            }
+            job.cancelled = true;
+            if (this.pending.get(job.key) === job) this.pending.delete(job.key);
+            try { job.proc?.force_exit(); } catch (_) {}
+        }
+        this.queue = this.queue.filter(job => !job.cancelled);
+    }
+
+    // Detach stale jobs without interrupting a viewer already waiting for its image.
+    invalidatePaths(matches) {
+        for (const [key, entry] of this.cache) {
+            if (!matches(entry.path)) continue;
+            this.cacheBytes -= entry.bytes;
+            this.cache.delete(key);
+        }
+        for (const [key, job] of this.pending) {
+            if (!matches(job.path)) continue;
+            job.stale = true;
+            this.pending.delete(key);
         }
     }
 
@@ -162,11 +177,11 @@ export class ThumbnailService {
             const finish = texture => {
                 if (output) GLib.unlink(output);
                 this.active.delete(job);
-                if (texture || (job.kind === 'folder' && job.folderScanned && !job.cancelled && !this.closed)) {
+                if (!job.stale && !job.cancelled && !this.closed && (texture || (job.kind === 'folder' && job.folderScanned))) {
                     const bytes = texture ? texture.get_width() * texture.get_height() * 4 : 0;
                     if (bytes <= this.cacheLimitBytes) {
                         this.cacheBytes -= this.cache.get(job.key)?.bytes || 0;
-                        this.cache.set(job.key, {texture, bytes,
+                        this.cache.set(job.key, {path: job.path, texture, bytes,
                             expires: job.kind === 'folder' && !texture ? GLib.get_monotonic_time() + 60 * 1000000 : null});
                         this.cacheBytes += bytes;
                         while (this.cacheBytes > this.cacheLimitBytes || this.cache.size > 200) {
