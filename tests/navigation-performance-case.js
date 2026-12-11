@@ -42,6 +42,18 @@ app.connect('activate',()=>{
   }else if(phase===7&&!ui.scanLoading){
    assert(ui.gridModel.get_n_items()===5300&&new Set(ui.visible).size===5300,'Batched publishing duplicated entries');
    assert(ui.gridView.get_model()===null&&ui.listView.get_model()===ui.gridSelection,'View switch kept hidden model');
+   ui.gridSelection.select_item(5,true);
+   ui.gridSelection.select_item(5200,false);
+   const expected=ui.selectedPaths().sort().join('|');
+   ui.setBrowserSort('size',true,false);
+   assert(ui.selectedPaths().sort().join('|')===expected,'Sort lost selection');
+   const model=ui.gridModel;
+   let changes=0;
+   const signal=model.connect('items-changed',()=>changes++);
+   ui.setThumbnailSize(288);
+   ui.setThumbnailSize(144);
+   model.disconnect(signal);
+   assert(!changes && ui.selectedPaths().sort().join('|')===expected,'Resizing replaced rows or selection');
    print('NAVIGATION_CORRECTNESS cache freshness, metadata, rapid cancellation, model uniqueness and inactive views OK');
    ui.window.close();app.quit();return GLib.SOURCE_REMOVE;
   }return GLib.SOURCE_CONTINUE;

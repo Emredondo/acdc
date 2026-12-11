@@ -15,7 +15,7 @@ const ui = {
     config: {mediaFilter: 'all'}, searchCriteria: () => criteria,
     kindOf: ACDC.prototype.kindOf, matchesSearch: ACDC.prototype.matchesSearch,
     matchesMediaFilter: ACDC.prototype.matchesMediaFilter, hasAdvancedSearchCriteria: ACDC.prototype.hasAdvancedSearchCriteria,
-    addVisibleFileSizes() {}, gridModel: {get_n_items: () => 0, splice() {}},
+    addVisibleFileSizes() {}, sortedModel: {get_sorter: () => null}, publishSortedPaths() {}, gridModel: {get_n_items: () => 0, splice() {}},
     updateGridStatus() {}, refreshMediaNavigationFromBrowser() {}, scheduleBrowserThumbnails() {},
 };
 const times = [];

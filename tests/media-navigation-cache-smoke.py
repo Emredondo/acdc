@@ -6,12 +6,19 @@ import tempfile
 
 source = Path(__file__).resolve().parents[1]
 case = r'''
+const many = Array.from({length: 20000}, (_, i) => '/test/' + i + '.jpg');
+const reversed = many.slice().reverse();
+for (const i of [0, 1041, 19999]) {
+    if (mediaPosition(many, many[i]) !== i || mediaPosition(reversed, many[i]) !== many.length - i - 1)
+        throw Error('Incorrect position after changing sort');
+}
+if (mediaPosition(many, '/missing.jpg') !== -1) throw Error('Unknown path received an index');
 const photo = '/unavailable/uno.jpg', video = '/unavailable/dos.mp4', nextPhoto = '/unavailable/tres.jpg';
 const kinds = new Map([[photo, 'image'], [video, 'video'], [nextPhoto, 'image']]);
 const items = [photo, video, nextPhoto];
 const ui = {
-    sortedModel: {get_n_items: () => items.length, get_item: i => ({get_string: () => items[i]})},
-    kinds, fileMetadata: new Map(), folder: '/unavailable', scanLoading: false, recursiveSearchActive: false,
+    sortedModel: {get_sorter: () => null, get_n_items: () => items.length, get_item: i => ({get_string: () => items[i]})},
+    visible: items, kinds, fileMetadata: new Map(), folder: '/unavailable', scanLoading: false, recursiveSearchActive: false,
     kindOf: path => { if (ui.kinds === kinds) return kinds.get(path); throw Error('Unexpected disk lookup: ' + path); },
 };
 const navigation = ACDC.prototype.browserMediaNavigation.call(ui);

@@ -31,7 +31,7 @@ const ui = {
     },
     browserThumbRequests: new Map(),
     thumbs: {request(path, _size, callback) {requested.push(path); callback(null);},
-        cancelOwner(owner) {cancelled.push(owner);}},
+        cancelOwners(owners) {cancelled.push(...owners);}},
 };
 let countTargets;
 check(ui.browserThumbnailPixels() === 160, 'Normal-density thumbnail should match display size');

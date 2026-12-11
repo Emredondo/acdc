@@ -20,10 +20,18 @@ service.request(source, 128, texture => {
         service.cancelOwner(obsoleteOwner);
         service.request(source, 64, replacement => {
             if (!replacement) throw new Error('No se pudo volver a pedir una miniatura cancelada');
-            print('thumbnail smoke OK');
-            service.close();
-            GLib.unlink(source);
-            loop.quit();
+            const shared = {}, obsolete = {};
+            service.request(source, 72, () => { throw Error('Cancelled callback'); }, false, 'image', '', obsolete);
+            service.request(source, 72, result => {
+                if (!result || service.cacheBytes !== 0 || service.cached(source, 72))
+                    throw Error('Stale job repopulated cache or lost shared consumer');
+                print('thumbnail smoke OK');
+                service.close();
+                GLib.unlink(source);
+                loop.quit();
+            }, false, 'image', '', shared);
+            service.cancelOwners(new Set([obsolete]));
+            service.invalidatePaths(path => path === source);
         });
     }, true, 'image', 'r90');
 });
