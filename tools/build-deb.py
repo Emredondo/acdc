@@ -20,7 +20,7 @@ parser.add_argument('--output-dir', type=Path, default=SOURCE / 'dist')
 args = parser.parse_args()
 output_dir = args.output_dir.resolve()
 output_dir.mkdir(parents=True, exist_ok=True)
-output = output_dir / 'acdc_0.1.0-36_all.deb'
+output = output_dir / 'acdc_0.1.0-37_all.deb'
 
 with tempfile.TemporaryDirectory(prefix='acdc-deb-') as temporary:
     root = Path(temporary) / 'package'
@@ -70,7 +70,14 @@ StartupWMClass=org.acdc.Viewer
     (doc / 'README.gz').write_bytes(gzip.compress((SOURCE / 'README.md').read_bytes(), mtime=0))
     (doc / 'README.gz').chmod(0o644)
 
-    changelog = """acdc (0.1.0-36) unstable; urgency=medium
+    changelog = """acdc (0.1.0-37) unstable; urgency=medium
+
+  * Reduce el trabajo de ordenación y navegación en carpetas grandes.
+  * Conserva la selección al redimensionar y descarta miniaturas obsoletas.
+
+ -- ACDC (local package) <acdc@example.invalid>  Fri, 11 Dec 2026 12:00:00 +0000
+
+acdc (0.1.0-36) unstable; urgency=medium
 
   * Muestra la estrella de Favoritos arriba a la derecha de cada miniatura.
   * Mantiene el contador de archivos visible abajo a la derecha.
@@ -110,7 +117,7 @@ Logs are stored in $XDG_STATE_HOME/acdc/.
     control = root / 'DEBIAN'
     control.mkdir()
     (control / 'control').write_text(f'''Package: acdc
-Version: 0.1.0-36
+Version: 0.1.0-37
 Section: graphics
 Priority: optional
 Architecture: all
