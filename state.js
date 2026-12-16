@@ -3,6 +3,14 @@ import Gio from 'gi://Gio';
 
 export const MAX_THUMBNAIL_SIZE = 432;
 
+export const EXTRA_THEMES = [
+    {id: 'market-panel', label: 'Panel de Mercado', dark: true},
+    {id: 'dos', label: 'DOS', dark: true},
+    {id: 'unix', label: 'UNIX', dark: true},
+    {id: 'macintosh-1995', label: 'Macintosh 1995', dark: false},
+    {id: 'cobol-green', label: 'Cobol Terminal Verde', dark: true},
+];
+
 const defaults = {
     version: 2,
     lastFolder: GLib.get_home_dir(),
@@ -73,7 +81,7 @@ export function readConfig() {
             slideshowShuffle: parsed.slideshowShuffle === true,
             editorAppId: typeof parsed.editorAppId === 'string' ? parsed.editorAppId : '',
             theme: ['windows95', 'kde2'].includes(parsed.theme) ? 'light' :
-                ['system', 'light', 'dark', 'soft', 'windows11', 'windows11-blue', 'windows11-onecommander', 'black'].includes(parsed.theme) ? parsed.theme : defaults.theme,
+                ['system', 'light', 'dark', 'soft', 'windows11', 'windows11-blue', 'windows11-onecommander', 'black', ...EXTRA_THEMES.map(({id}) => id)].includes(parsed.theme) ? parsed.theme : defaults.theme,
             folderIconStyle: ['yellow', 'blue', 'mint', 'system', 'symbolic'].includes(parsed.folderIconStyle)
                 ? parsed.folderIconStyle : defaults.folderIconStyle,
             folderIconSize: [16, 20, 24].includes(parsed.folderIconSize) ? parsed.folderIconSize : defaults.folderIconSize,

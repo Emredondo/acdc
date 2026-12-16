@@ -1078,3 +1078,230 @@ popover.menu separator,
 .acdc-shortcuts-list row { min-height: 30px; border-radius: 5px; margin: 1px 0; }
 .acdc-place-heading { margin-top: 9px; margin-bottom: 3px; }
 .acdc-place-heading label { font-size: 0.85em; font-weight: 600; color: alpha(@theme_fg_color, 0.60); }
+
+/* Palettes for the additional appearance options. */
+.acdc-theme-market-panel {
+    --acdc-base: #151311;
+    --acdc-surface: #231b12;
+    --acdc-text: #e3e8ef;
+    --acdc-border: #405669;
+    --acdc-selected: #285477;
+    --acdc-accent: #65cf89;
+    --acdc-font: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    --acdc-radius: 0;
+}
+.acdc-theme-dos {
+    --acdc-base: #060a4d;
+    --acdc-surface: #111875;
+    --acdc-text: #f6f6f6;
+    --acdc-border: #595fd1;
+    --acdc-selected: #007483;
+    --acdc-accent: #9df5ff;
+    --acdc-font: monospace;
+    --acdc-radius: 0;
+}
+.acdc-theme-unix {
+    --acdc-base: #161a1b;
+    --acdc-surface: #292f31;
+    --acdc-text: #e4e8e3;
+    --acdc-border: #546160;
+    --acdc-selected: #335140;
+    --acdc-accent: #c2e9b7;
+    --acdc-font: monospace;
+    --acdc-radius: 0;
+}
+.acdc-theme-macintosh-1995 {
+    --acdc-base: #ffffff;
+    --acdc-surface: #eeeeee;
+    --acdc-text: #000000;
+    --acdc-border: #111111;
+    --acdc-selected: #111111;
+    --acdc-accent: #000000;
+    --acdc-font: "ChicagoFLF", "Geneva", "DejaVu Sans", sans-serif;
+    --acdc-radius: 4px;
+}
+.acdc-theme-cobol-green {
+    --acdc-base: #051208;
+    --acdc-surface: #112819;
+    --acdc-text: #abf7b1;
+    --acdc-border: #42654a;
+    --acdc-selected: #255530;
+    --acdc-accent: #9bffa4;
+    --acdc-font: monospace;
+    --acdc-radius: 0;
+}
+
+.acdc-extra-theme {
+    background-color: var(--acdc-base);
+    color: var(--acdc-text);
+    font-family: var(--acdc-font);
+}
+.acdc-extra-theme .acdc-toolbar,
+.acdc-extra-theme .acdc-browser-toolbar,
+.acdc-extra-theme .acdc-viewer-toolbar,
+.acdc-extra-theme .acdc-sidebar,
+.acdc-extra-theme .acdc-options-sidebar,
+.acdc-extra-theme .acdc-statusbar,
+.acdc-extra-theme .acdc-list-header,
+.acdc-extra-theme notebook > header,
+.acdc-extra-theme headerbar,
+.acdc-extra-theme popover > contents {
+    background-color: var(--acdc-surface);
+    border-color: var(--acdc-border);
+    color: var(--acdc-text);
+}
+.acdc-extra-theme .acdc-grid,
+.acdc-extra-theme .acdc-tree-list,
+.acdc-extra-theme .acdc-details-list,
+.acdc-extra-theme .acdc-favorites-list,
+.acdc-extra-theme .acdc-browser-area,
+.acdc-extra-theme .acdc-thumbnail,
+.acdc-extra-theme .acdc-list-preview,
+.acdc-extra-theme .acdc-viewer-canvas,
+.acdc-extra-theme textview text {
+    background-color: var(--acdc-base);
+    border-color: var(--acdc-border);
+    color: var(--acdc-text);
+}
+.acdc-extra-theme button,
+.acdc-extra-theme entry,
+.acdc-extra-theme searchentry,
+.acdc-extra-theme spinbutton,
+.acdc-extra-theme notebook > header tab {
+    background-color: var(--acdc-surface);
+    background-image: none;
+    border-color: var(--acdc-border);
+    border-radius: var(--acdc-radius);
+    color: var(--acdc-text);
+}
+.acdc-extra-theme button:hover,
+.acdc-extra-theme button:checked,
+.acdc-extra-theme notebook > header tab:checked,
+.acdc-extra-theme listview row:selected,
+.acdc-extra-theme gridview child:selected {
+    background-color: var(--acdc-selected);
+    color: white;
+}
+.acdc-extra-theme button:focus-visible,
+.acdc-extra-theme entry:focus-visible {
+    outline-color: var(--acdc-accent);
+}
+.acdc-extra-theme scale highlight,
+.acdc-extra-theme switch:checked {
+    background-color: var(--acdc-accent);
+}
+/* Power Administrator's market colors, mapped to the browser and viewer. */
+.acdc-theme-market-panel .acdc-toolbar {
+    background-color: #191613;
+    color: #ffd08b;
+    border-bottom: 2px solid #c38136;
+}
+.acdc-theme-market-panel .acdc-browser-toolbar {
+    background-color: #692c28;
+    color: #fff0de;
+    border-bottom: 1px solid #da785e;
+}
+.acdc-theme-market-panel .acdc-sidebar,
+.acdc-theme-market-panel.acdc-app .acdc-navigation-tabs > header tab {
+    background-color: #203b52;
+    color: #c1e8ff;
+}
+.acdc-theme-market-panel.acdc-app .acdc-navigation-tabs > header tab:checked {
+    background-color: #285477;
+    color: #ffffff;
+    border-bottom-color: #84d7f7;
+}
+.acdc-theme-market-panel .acdc-tree-list,
+.acdc-theme-market-panel .acdc-favorites-list {
+    color: #e9b675;
+}
+.acdc-theme-market-panel .acdc-toolbar entry {
+    background-color: #151311;
+    color: #acd9fb;
+}
+.acdc-theme-market-panel .acdc-list-header,
+.acdc-theme-market-panel .acdc-list-header button {
+    background-color: #332514;
+    color: #ffcf84;
+    border-bottom-color: #a76e35;
+}
+.acdc-theme-market-panel .acdc-viewer-toolbar,
+.acdc-theme-market-panel .acdc-video-controls {
+    background-color: #422b49;
+    color: #f0c6fa;
+    border-color: #684571;
+}
+.acdc-theme-market-panel .acdc-statusbar {
+    background-color: #142234;
+    color: #a9d6fa;
+}
+.acdc-theme-market-panel gridview child:selected .acdc-grid-cell {
+    background-color: #285477;
+    color: #ffffff;
+}
+
+/* Classic Macintosh controls, striped header and monochrome selection. */
+.acdc-theme-macintosh-1995 .acdc-toolbar,
+.acdc-theme-macintosh-1995 .acdc-browser-toolbar,
+.acdc-theme-macintosh-1995 .acdc-viewer-toolbar {
+    background-color: #ffffff;
+    border-bottom: 2px solid #111111;
+}
+.acdc-theme-macintosh-1995 notebook > header,
+.acdc-theme-macintosh-1995.acdc-app .acdc-navigation-tabs > header {
+    background-image: repeating-linear-gradient(to bottom, #ffffff 0px, #ffffff 2px, #111111 2px, #111111 3px, #ffffff 3px, #ffffff 5px);
+    border-bottom: 1px solid #111111;
+}
+.acdc-theme-macintosh-1995 notebook > header tab,
+.acdc-theme-macintosh-1995.acdc-app .acdc-navigation-tabs > header tab,
+.acdc-theme-macintosh-1995 button,
+.acdc-theme-macintosh-1995 entry {
+    background-color: #ffffff;
+    border: 1px solid #111111;
+    box-shadow: none;
+    color: #000000;
+}
+.acdc-theme-macintosh-1995 button:hover { background-color: #dddddd; color: #000000; }
+.acdc-theme-macintosh-1995 button:checked,
+.acdc-theme-macintosh-1995 notebook > header tab:checked,
+.acdc-theme-macintosh-1995.acdc-app .acdc-navigation-tabs > header tab:checked,
+.acdc-theme-macintosh-1995 gridview child:selected .acdc-grid-cell,
+.acdc-theme-macintosh-1995 entry selection {
+    background-color: #111111;
+    color: #ffffff;
+}
+.acdc-theme-macintosh-1995 button:disabled {
+    background-color: #eeeeee;
+    border-color: #777777;
+    color: #666666;
+}
+.acdc-theme-macintosh-1995 scrollbar slider {
+    background-color: #aaaaaa;
+    border: 1px solid #111111;
+    border-radius: 0;
+}
+
+/* The terminal icon sets use GTK symbolic foreground colors. */
+.acdc-theme-cobol-green image { -gtk-icon-palette: success #9bffa4, warning #b8e28d, error #ffc481; }
+.acdc-theme-cobol-green .acdc-icon-button image,
+.acdc-theme-cobol-green .acdc-folder-favorite-badge { color: #9bffa4; }
+.acdc-theme-market-panel .acdc-toolbar image { color: #ffcf84; }
+.acdc-theme-market-panel .acdc-sidebar image { color: #84d7f7; }
+.acdc-theme-market-panel .acdc-browser-toolbar image { color: #fff0de; }
+.acdc-theme-market-panel .acdc-viewer-toolbar image,
+.acdc-theme-market-panel .acdc-video-controls image { color: #f0c6fa; }
+.acdc-theme-market-panel .acdc-folder-favorite-badge { color: #ffb374; }
+.acdc-theme-dos .acdc-icon-button image,
+.acdc-theme-dos .acdc-sidebar image { color: #9df5ff; }
+.acdc-theme-dos .acdc-folder-favorite-badge { color: #ffff55; }
+
+/* UNIX uses the pale phosphor palette of its terminal controls. */
+.acdc-theme-unix .acdc-icon-button image,
+.acdc-theme-unix .acdc-sidebar image { color: #c2e9b7; }
+.acdc-theme-unix .acdc-folder-favorite-badge { color: #e4d8a1; }
+.acdc-theme-unix listview row:selected image { color: #ffffff; }
+
+/* Macintosh icons are monochrome 16-pixel drawings; selected rows invert them. */
+.acdc-theme-macintosh-1995 .acdc-folder-favorite-badge { color: #111111; }
+.acdc-theme-macintosh-1995 gridview child:selected .acdc-folder-favorite-badge,
+.acdc-theme-macintosh-1995 listview row:selected image { color: #ffffff; }

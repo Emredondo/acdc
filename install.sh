@@ -39,6 +39,7 @@ mkdir -p "$app_dir/assets/icons"
 for icon_asset in "$src_dir"/assets/icons/*.svg; do
     install -m 644 "$icon_asset" "$app_dir/assets/icons/"
 done
+cp -a "$src_dir/assets/terminal-icons" "$app_dir/assets/"
 mkdir -p "$prefix/share/icons/hicolor/256x256/apps"
 install -m 644 "$src_dir/assets/acdc-camera.png" "$prefix/share/icons/hicolor/256x256/apps/acdc.png"
 

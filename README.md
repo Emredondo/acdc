@@ -1,4 +1,12 @@
-# ACDC 0.1.0-37
+# ACDC 0.1.0-38
+
+## Novedades de esta versión
+
+En **Opciones → Apariencia** se agregan Panel de Mercado, DOS, UNIX, Macintosh 1995 y Cobol Terminal Verde con íconos propios. Macintosh usa ChicagoFLF si está instalada y en su defecto Geneva o DejaVu Sans. ChicagoFLF no se distribuye con ACDC.
+
+Se reutilizan los listados ordenados en memoria y se optimizan el desplazamiento entre miniaturas y la carga del visor. Si FFmpeg falla al generar una miniatura de video, ACDC prueba con mpv.
+
+## ACDC
 
 ACDC es un navegador de imágenes y videos para Linux. Su nombre es un doble homenaje a ACDSee, uno de los pioneros en la administración de imágenes, y a AC/DC, una de las grandes bandas de rock de la historia.
 
@@ -29,7 +37,7 @@ Navegador visual para Linux con libvips como generador de miniaturas. Usa contro
 Descargá el archivo `.deb` desde [Releases](https://github.com/Emredondo/acdc/releases) e instalalo con:
 
 ```sh
-sudo apt install ./acdc_0.1.0-37_all.deb
+sudo apt install ./acdc_0.1.0-38_all.deb
 ```
 
 Para instalar desde el código fuente, ejecutá lo siguiente desde esta carpeta:

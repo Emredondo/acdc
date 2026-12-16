@@ -173,9 +173,10 @@ export class ThumbnailService {
             const extension = (job.kind === 'video' || (job.kind === 'image' && job.size >= 1000)) ? 'jpg' : 'png';
             const memoryOutput = job.kind !== 'video' && job.size < 1000 && !job.transform && job.priority !== true;
             this.serial++;
-            let output = null;
+            let output = null, fallbackDir = null;
             const finish = texture => {
                 if (output) GLib.unlink(output);
+                if (fallbackDir) GLib.rmdir(fallbackDir);
                 this.active.delete(job);
                 if (!job.stale && !job.cancelled && !this.closed && (texture || (job.kind === 'folder' && job.folderScanned))) {
                     const bytes = texture ? texture.get_width() * texture.get_height() * 4 : 0;
@@ -221,7 +222,10 @@ export class ThumbnailService {
                         return;
                     }
                     if (job.kind === 'video' && attempt === 0 && !timedOut && !job.cancelled && !this.closed && (!successful || !hasOutput)) {
-                        GLib.unlink(output); start(1, 'classic'); return;
+                        GLib.unlink(output);
+                        // A short clip can have no frame at 2s. Decoder failures need a different engine.
+                        start(1, successful ? 'classic' : 'mpv');
+                        return;
                     }
                     let texture = null;
                     job.folderScanned = successful && !readError;
@@ -243,7 +247,14 @@ export class ThumbnailService {
                         job.output = output;
                     }
                     let command;
-                    if (engine === 'libvips') {
+                    if (engine === 'mpv') {
+                        fallbackDir = GLib.dir_make_tmp('acdc-frame-XXXXXX');
+                        output = GLib.build_filenamev([fallbackDir, '00000001.jpg']);
+                        command = ['mpv', '--no-config', '--no-audio', '--no-sub', '--hwdec=no',
+                            '--vd-lavc-threads=1', '--frames=1', '--vo=image', '--vo-image-format=jpg',
+                            '--vo-image-outdir=' + fallbackDir, '--really-quiet',
+                            `--vf=scale=${job.size}:${job.size}:force_original_aspect_ratio=decrease`, '--', job.path];
+                    } else if (engine === 'libvips') {
                         command = job.kind === 'folder'
                             ? ['python3', GLib.build_filenamev([GLib.get_current_dir(), 'vips-folder-worker.py']), job.path, this.vips.binary, String(job.size)]
                             : [this.vips.binary, 'thumbnail', job.path + '[access=sequential]', '.png[compression=1,strip]',
@@ -268,7 +279,7 @@ export class ThumbnailService {
                             try { if (stream.read_bytes_finish(value).get_size()) drain(); } catch (_) {}
                         }); drain();
                     }
-                    const workerName = job.kind === 'video' ? 'ffmpeg-thumbnail' : engine === 'libvips' ? 'libvips-thumbnail' : job.kind === 'folder' ? 'folder-thumbnail' : 'image-worker';
+                    const workerName = engine === 'mpv' ? 'mpv-thumbnail' : job.kind === 'video' ? 'ffmpeg-thumbnail' : engine === 'libvips' ? 'libvips-thumbnail' : job.kind === 'folder' ? 'folder-thumbnail' : 'image-worker';
                     this.logger.watchProcess?.(proc, workerName, {path: job.path, kind: job.kind, size: job.size, attempt},
                         () => job.cancelled || this.closed || (job.kind === 'video' && attempt === 0) ||
                             (engine === 'libvips' && proc.get_if_exited() && !proc.get_successful()));

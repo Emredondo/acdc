@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import GdkX11 from 'gi://GdkX11?version=4.0';
-import {readConfig, writeConfig, MAX_THUMBNAIL_SIZE} from './state.js';
+import {readConfig, writeConfig, MAX_THUMBNAIL_SIZE, EXTRA_THEMES} from './state.js';
 import {Logger} from './logger.js';
 import {ThumbnailService} from './thumbs.js';
 import {parseXnViewBookmarks, sortFavorites, mergeFavorites} from './favorites.js';
@@ -14,6 +14,7 @@ import {compareBrowserPaths} from './browser-sort.js';
 import {compatibleMpvArgs} from './video-backend.js';
 import {EmbeddedMpv} from './mpv-embedded.js';
 
+const CUSTOM_ICON_THEMES = new Set(['cobol-green', 'market-panel', 'dos', 'unix', 'macintosh-1995']);
 const ACTION_ICONS = new Set(['document-edit-symbolic', 'zoom-in-symbolic', 'zoom-out-symbolic', 'zoom-fit-best-symbolic', 'zoom-original-symbolic', 'object-rotate-right-symbolic', 'object-flip-horizontal-symbolic', 'dialog-information-symbolic', 'view-fullscreen-symbolic', 'view-grid-symbolic']);
 
 const IMAGE = /\.(jpe?g|jfif|png|apng|gif|webp|bmp|tiff?|ico|avif|heic|heif|svg|jxl|ppm|pgm|pbm|xbm|xpm)$/i;
@@ -99,6 +100,9 @@ class ACDC {
         this.listFactories = new Map();
         this.gtkSettings = Gtk.Settings.get_default();
         this.systemThemeName = this.gtkSettings.gtk_theme_name;
+        this.systemIconThemeName = this.gtkSettings.gtk_icon_theme_name;
+        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(
+            GLib.build_filenamev([GLib.get_current_dir(), 'assets', 'terminal-icons']));
         this.systemPrefersDark = this.gtkSettings.gtk_application_prefer_dark_theme;
         this.log = new Logger();
         this.log.write('INFO', `Renderizador GTK: ${GLib.getenv('GSK_RENDERER') || 'automático'}; funciones GDK desactivadas: ${GLib.getenv('GDK_DISABLE') || 'ninguna'}`);
@@ -222,9 +226,13 @@ class ACDC {
     }
 
     actionImage(icon, size = 16) {
-        if (ACTION_ICONS.has(icon)) {
+        if (icon === 'favorite-star' || ACTION_ICONS.has(icon)) {
             const file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_current_dir(), 'assets', 'icons', `${icon}.svg`]));
-            return new Gtk.Image({gicon: Gio.FileIcon.new(file), pixel_size: size});
+            const image = new Gtk.Image({gicon: Gio.FileIcon.new(file), pixel_size: size});
+            image._acdcActionIcon = icon;
+            if (CUSTOM_ICON_THEMES.has(this.config.theme))
+                image.set_from_icon_name(icon === 'favorite-star' ? 'starred-symbolic' : icon);
+            return image;
         }
         return new Gtk.Image({icon_name: icon, pixel_size: size});
     }
@@ -285,7 +293,9 @@ class ACDC {
     setFolderIcon(image, small = false, special = null) {
         this.folderIconWidgets.set(image, {small, special});
         const style = this.config.folderIconStyle;
-        if (special === 'favorite-star') image.set_from_gicon(this.cachedFolderIcon('favorite-star'));
+        if (CUSTOM_ICON_THEMES.has(this.config.theme))
+            image.set_from_icon_name(special === 'favorite-star' ? 'starred-symbolic' : special || 'folder-symbolic');
+        else if (special === 'favorite-star') image.set_from_gicon(this.cachedFolderIcon('favorite-star'));
         else if (special) image.set_from_icon_name(special);
         else if (style === 'system' || style === 'symbolic')
             image.set_from_icon_name(style === 'system' ? 'folder' : 'folder-symbolic');
@@ -302,9 +312,12 @@ class ACDC {
     }
 
     favoriteBadge(size) {
-        return new Gtk.Image({gicon: this.cachedFolderIcon('favorite-star'), pixel_size: size,
+        const badge = new Gtk.Image({gicon: this.cachedFolderIcon('favorite-star'), pixel_size: size,
             halign: Gtk.Align.END, valign: Gtk.Align.END, margin_end: 5, margin_bottom: 5,
             can_target: false, visible: false, css_classes: ['acdc-folder-favorite-badge']});
+        badge._acdcActionIcon = 'favorite-star';
+        if (CUSTOM_ICON_THEMES.has(this.config.theme)) badge.set_from_icon_name('starred-symbolic');
+        return badge;
     }
 
     updateFolderFavoriteBadge(row) {
@@ -312,22 +325,50 @@ class ACDC {
             this.favoritePaths.has(GLib.canonicalize_filename(row._path, null)));
     }
 
+    styleWindow(window, theme) {
+        const extra = EXTRA_THEMES.find(({id}) => id === theme);
+        window.remove_css_class('acdc-extra-theme');
+        for (const {id} of EXTRA_THEMES) window.remove_css_class('acdc-theme-' + id);
+        if (extra) {
+            window.add_css_class('acdc-extra-theme');
+            window.add_css_class('acdc-theme-' + extra.id);
+        }
+        window.remove_css_class('acdc-soft-theme');
+        window.remove_css_class('acdc-windows11-theme');
+        window.remove_css_class('acdc-black-theme');
+        window.remove_css_class('acdc-windows11-blue-theme');
+        window.remove_css_class('acdc-onecommander-theme');
+        if (theme === 'soft') window.add_css_class('acdc-soft-theme');
+        if (theme === 'windows11' || theme === 'windows11-blue' || theme === 'windows11-onecommander') window.add_css_class('acdc-windows11-theme');
+        if (theme === 'windows11-blue') window.add_css_class('acdc-windows11-blue-theme');
+        if (theme === 'black') window.add_css_class('acdc-black-theme');
+        if (theme === 'windows11-onecommander') window.add_css_class('acdc-onecommander-theme');
+    }
+
     applyTheme(theme) {
         const useSystem = theme === 'system';
+        const extra = EXTRA_THEMES.find(({id}) => id === theme);
         this.gtkSettings.gtk_theme_name = useSystem ? this.systemThemeName : 'Adwaita';
-        this.gtkSettings.gtk_application_prefer_dark_theme = useSystem ? this.systemPrefersDark : theme === 'dark' || theme === 'black' || theme === 'windows11-onecommander';
-        for (const window of this.app.get_windows()) {
-            window.remove_css_class('acdc-soft-theme');
-            window.remove_css_class('acdc-windows11-theme');
-            window.remove_css_class('acdc-black-theme');
-            window.remove_css_class('acdc-windows11-blue-theme');
-            window.remove_css_class('acdc-onecommander-theme');
-            if (theme === 'soft') window.add_css_class('acdc-soft-theme');
-            if (theme === 'windows11' || theme === 'windows11-blue' || theme === 'windows11-onecommander') window.add_css_class('acdc-windows11-theme');
-            if (theme === 'windows11-blue') window.add_css_class('acdc-windows11-blue-theme');
-            if (theme === 'black') window.add_css_class('acdc-black-theme');
-            if (theme === 'windows11-onecommander') window.add_css_class('acdc-onecommander-theme');
-        }
+        this.gtkSettings.gtk_application_prefer_dark_theme = useSystem ? this.systemPrefersDark : theme === 'dark' || theme === 'black' || theme === 'windows11-onecommander' || !!extra?.dark;
+        for (const window of this.app.get_windows()) this.styleWindow(window, theme);
+        const customIcons = CUSTOM_ICON_THEMES.has(theme);
+        this.gtkSettings.gtk_icon_theme_name = customIcons ? 'acdc-' + theme : this.systemIconThemeName;
+        if (this.customIconsActive === customIcons) return;
+        this.customIconsActive = customIcons;
+        // File-backed action icons and decorations must also follow the selected theme.
+        const update = widget => {
+            if (widget instanceof Gtk.Image && widget._acdcActionIcon) {
+                const icon = widget._acdcActionIcon;
+                if (customIcons) widget.set_from_icon_name(icon === "favorite-star" ? "starred-symbolic" : icon);
+                else widget.set_from_gicon(Gio.FileIcon.new(Gio.File.new_for_path(
+                    GLib.build_filenamev([GLib.get_current_dir(), 'assets', 'icons', icon + '.svg']))));
+            }
+            for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) update(child);
+        };
+        for (const window of this.app.get_windows()) update(window);
+        for (const [image, {small, special}] of this.folderIconWidgets)
+            this.setFolderIcon(image, small, special);
+        if (this.shortcutView) this.refreshShortcuts();
     }
 
     setTheme(theme) {
@@ -425,10 +466,11 @@ class ACDC {
             });
 
         const appearance = page('appearance', 'Apariencia', 'Elegí la paleta de toda la aplicación.');
-        choice(appearance, 'Tema', 'One Commander combina grises azulados oscuros con acentos celestes.',
+        choice(appearance, 'Tema', 'Elegí el estilo del navegador, el visor y las opciones.',
             [['system', 'Sistema'], ['light', 'Claro'], ['dark', 'Oscuro'], ['black', 'Negro'],
                 ['soft', 'Suave'], ['windows11', 'Windows 11'], ['windows11-blue', 'Windows 11 azul'],
-                ['windows11-onecommander', 'Windows 11 · One Commander']], this.config.theme,
+                ['windows11-onecommander', 'Windows 11 · One Commander'],
+                ...EXTRA_THEMES.map(({id, label}) => [id, label])], this.config.theme,
             value => this.setTheme(value), true);
         choice(appearance, 'Íconos de carpetas', 'Se aplica al árbol, miniaturas y lista. Los favoritos se distinguen con una estrella.',
             [['yellow', 'Amarillo'], ['blue', 'Azul'], ['mint', 'Verde suave'],
@@ -547,14 +589,13 @@ class ACDC {
         logo.set_halign(Gtk.Align.START);
         about.append(logo);
         about.append(new Gtk.Label({label: 'ACDC', xalign: 0, css_classes: ['acdc-options-title']}));
-        about.append(new Gtk.Label({label: 'Versión 0.1.0-37 · libvips', xalign: 0, selectable: true}));
+        about.append(new Gtk.Label({label: 'Versión 0.1.0-38 · libvips', xalign: 0, selectable: true}));
         about.append(new Gtk.Label({label: 'Explorá tus carpetas, organizá tus fotos y reproducí videos con subtítulos en una misma aplicación.',
             xalign: 0, wrap: true, max_width_chars: 52}));
         about.append(new Gtk.Separator({orientation: Gtk.Orientation.HORIZONTAL}));
         about.append(new Gtk.Label({label: 'Desarrollado con GTK 4 y GJS.\nReproducción de video con mpv.\nMiniaturas de video con FFmpeg.',
             xalign: 0, wrap: true, css_classes: ['dim-label']}));
         pages.set_visible_child_name('general');
-        this.applyTheme(this.config.theme);
         dialog.present();
     }
 
@@ -981,8 +1022,7 @@ class ACDC {
             const label = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 5});
             label.set_tooltip_text(title);
             if (favorite) {
-                const star = new Gtk.Image({gicon: Gio.FileIcon.new(Gio.File.new_for_path(
-                    GLib.build_filenamev([GLib.get_current_dir(), 'assets', 'icons', 'favorite-star.svg']))), pixel_size: 14});
+                const star = this.actionImage('favorite-star', 14);
                 label.append(star);
             }
             label.append(new NavigationTabLabel(title));
@@ -1284,7 +1324,7 @@ class ACDC {
                 const themedNames = entry.gicon instanceof Gio.ThemedIcon ? entry.gicon.get_names() : null;
                 const usable = entry.gicon && (themedNames ? themedNames.some(name => Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon(name)) :
                     !(entry.gicon instanceof Gio.FileIcon) || entry.gicon.get_file().query_exists(null));
-                if (usable) {
+                if (usable && !CUSTOM_ICON_THEMES.has(this.config.theme)) {
                     row._icon.set_from_gicon(entry.gicon);
                     row._icon.set_pixel_size(this.config.folderIconSize);
                 } else this.setFolderIcon(row._icon, true, entry.gicon ? 'drive-harddisk-symbolic' : entry.icon || null);
@@ -1400,6 +1440,7 @@ class ACDC {
         controls.append(this.countLabel);
         this.currentFolderStar = new Gtk.Image({gicon: this.cachedFolderIcon('favorite-star'), pixel_size: 18,
             visible: false, tooltip_text: 'Esta carpeta está en Favoritos'});
+        this.currentFolderStar._acdcActionIcon = 'favorite-star';
         controls.append(this.currentFolderStar);
         const menuModel = new Gio.Menu();
         const actionGroup = new Gio.SimpleActionGroup();
@@ -1900,14 +1941,17 @@ class ACDC {
         const visible = [];
         const visibleRows = new Set();
         const itemCount = this.sortedModel.get_n_items();
-        if (browserView && scroll && scroll.get_height() > 0) {
+        const ordered = this.sortedModel.get_sorter() ? null : this.visible;
+        const pathAt = index => ordered ? ordered[index] : this.sortedModel.get_item(index)?.get_string();
+        const height = scroll?.get_height() || 0;
+        if (browserView && height > 0) {
             for (const row of rows) {
                 if (!row._path || !row.get_mapped()) continue;
                 if (row._position < 0 || row._position >= itemCount) continue;
-                if (this.sortedModel.get_item(row._position)?.get_string() !== row._path) continue;
+                if (pathAt(row._position) !== row._path) continue;
                 const [ok, bounds] = row.compute_bounds(scroll);
                 if (!ok) continue;
-                if (bounds.get_y() < scroll.get_height() && bounds.get_y() + bounds.get_height() > 0) {
+                if (bounds.get_y() < height && bounds.get_y() + bounds.get_height() > 0) {
                     visible.push(row._position);
                     visibleRows.add(row);
                 }
@@ -1925,9 +1969,8 @@ class ACDC {
             }
             const size = view === 'grid' ? this.browserThumbnailPixels() : 88;
             for (const position of positions) {
-                const item = this.sortedModel.get_item(position);
-                if (!item) continue;
-                const path = item.get_string();
+                const path = pathAt(position);
+                if (!path) continue;
                 const kind = this.kindOf(path);
                 const {source, kind: thumbKind} = this.browserThumbnailSource(path, kind);
                 if (!['image', 'video', 'folder'].includes(thumbKind)) continue;
@@ -2252,7 +2295,7 @@ class ACDC {
                 state.viewerPathsLoading = true;
                 this.updateViewerCounter(state);
             }
-        this.refreshGrid();
+        this.refreshGrid(cached);
         this.resetBrowserScroll();
         const serial = ++this.scanSerial;
         let published = 0, lastPublish = 0;
@@ -2381,12 +2424,25 @@ class ACDC {
             });
     }
 
+    listingOrderKey() {
+        const {sortBy, sortDescending, foldersFirst, mediaFilter} = this.config;
+        return [sortBy, sortDescending, foldersFirst, mediaFilter].join('/');
+    }
+
     rememberFolderListing(path) {
         this.folderCache.delete(path);
         // Cache only completed listings. Bound both the number of folders and items.
         if (this.entries.length > 20000) return;
         // New scans build fresh arrays and maps. The completed listing can be shared by the cache and viewers.
-        this.folderCache.set(path, {entries: this.entries, kinds: this.kinds, metadata: this.fileMetadata});
+        const listing = {entries: this.entries, kinds: this.kinds, metadata: this.fileMetadata};
+        const criteria = this.searchCriteria();
+        if (!criteria.quickFolder && !this.onlyFavoriteFolders && !this.hasAdvancedSearchCriteria(criteria)) {
+            // Keep a snapshot since a later sort can mutate the active array.
+            listing.ordered = this.visible.slice();
+            listing.orderKey = this.listingOrderKey();
+            listing.bytes = this.visibleFileBytes;
+        }
+        this.folderCache.set(path, listing);
         let total = 0;
         for (const listing of this.folderCache.values()) total += listing.entries.length;
         while (this.folderCache.size > 6 || total > 50000) {
@@ -3144,16 +3200,25 @@ class ACDC {
         this.gridModel.splice(this.gridModel.get_n_items(), 0, matches);
     }
 
-    refreshGrid() {
+    refreshGrid(cached = null) {
         const criteria = this.searchCriteria();
         const filtering = !!criteria.quickFolder || this.hasAdvancedSearchCriteria(criteria);
-        this.visible = this.entries.filter(path => (!filtering || this.matchesSearch(path, this.fileMetadata?.get(path), criteria)) && this.matchesMediaFilter(path));
-        this.addVisibleFileSizes(this.visible, true);
+        const reuse = cached?.ordered && !filtering && !this.onlyFavoriteFolders &&
+            cached.orderKey === this.listingOrderKey();
         if (this.sortedModel.get_sorter()) {
             this.gridModel.splice(0, this.gridModel.get_n_items(), []);
             this.sortedModel.set_sorter(null);
         }
-        this.publishSortedPaths(this.visible, false);
+        if (reuse) {
+            this.visible = cached.ordered.slice();
+            this.visibleFileBytes = cached.bytes;
+            this.gridModel.splice(0, this.gridModel.get_n_items(), this.visible);
+        } else {
+            this.visible = this.entries.filter(path =>
+                (!filtering || this.matchesSearch(path, this.fileMetadata?.get(path), criteria)) && this.matchesMediaFilter(path));
+            this.addVisibleFileSizes(this.visible, true);
+            this.publishSortedPaths(this.visible, false);
+        }
         this.updateGridStatus();
         this.refreshMediaNavigationFromBrowser();
         this.scheduleBrowserThumbnails();
@@ -4768,10 +4833,13 @@ class ACDC {
         state.tabName.set_tooltip_text(path);
         this.updateViewerCounter(state);
         this.log.write('INFO', `Imagen: ${path}`);
-        const small = this.thumbs.cached(path, this.config.browserView === 'grid' ? this.browserThumbnailPixels() : 88);
-        state.picture.set_paintable(small);
-        this.applyViewerPresentation(state);
-        state.status.set_label(small ? 'Cargando detalle…' : 'Cargando…');
+        // A cached full preview is delivered synchronously. Skip the intermediate thumbnail.
+        if (!this.thumbs.cached(path, 1600)) {
+            const small = this.thumbs.cached(path, this.config.browserView === 'grid' ? this.browserThumbnailPixels() : 88);
+            state.picture.set_paintable(small);
+            this.applyViewerPresentation(state);
+            state.status.set_label(small ? 'Cargando detalle…' : 'Cargando…');
+        }
         this.requestViewerTexture(state, 1600, serial);
         this.preloadViewerNeighbors(state);
     }
@@ -5165,7 +5233,7 @@ class ACDC {
         const bounds = monitor?.get_geometry();
         dialog.set_default_size(Math.min(width, (bounds?.width || 1024) - 80),
             height < 0 ? -1 : Math.min(height, (bounds?.height || 768) - 100));
-        this.applyTheme(this.config.theme);
+        this.styleWindow(dialog, this.config.theme);
     }
 
     validateNameEntry(dialog, entry) {
@@ -5202,7 +5270,7 @@ class ACDC {
 
     diagnosticsText() {
         const display = Gdk.Display.get_default();
-        return `ACDC 0.1.0-37\nGTK ${Gtk.get_major_version()}.${Gtk.get_minor_version()}\n` +
+        return `ACDC 0.1.0-38\nGTK ${Gtk.get_major_version()}.${Gtk.get_minor_version()}\n` +
             `Miniaturas: ${this.thumbs.backend === 'libvips' && this.thumbs.vips ? 'libvips' : 'Clásico'}; caché sólo en memoria\n` +
             `Sesión: ${display ? display.get_name() : 'sin pantalla'}\n` +
             `Registro: ${this.log.sessionId}\nCarpeta de registros: ${this.log.root}\n` +
