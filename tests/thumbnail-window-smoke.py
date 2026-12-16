@@ -22,7 +22,7 @@ const ui = {
     fileViews: {get_visible_child_name: () => 'grid'},
     gridThumbRows: new Set([row(100, 10), row(900, 50), offscreen, stale]),
     listThumbRows: new Set(), gridScroll: scroll, listScroll: scroll,
-    sortedModel: {get_n_items: () => 1000, get_item: pos => ({get_string: () => `/photo-${pos}.jpg`})},
+    sortedModel: {get_sorter: () => ({}), get_n_items: () => 1000, get_item: pos => ({get_string: () => `/photo-${pos}.jpg`})},
     config: {thumbnailSize: 144, folderCovers: {}}, kindOf: () => 'image',
     browserThumbnailSource: ACDC.prototype.browserThumbnailSource,
     browserThumbnailPixels: ACDC.prototype.browserThumbnailPixels,
