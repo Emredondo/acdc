@@ -1,0 +1,10 @@
+[Icon Theme]
+Name=ACDC cobol-green
+Inherits=Adwaita,hicolor
+Directories=16x16
+
+[16x16]
+Size=16
+Type=Scalable
+MinSize=12
+MaxSize=128
