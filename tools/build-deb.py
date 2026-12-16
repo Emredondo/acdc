@@ -20,7 +20,7 @@ parser.add_argument('--output-dir', type=Path, default=SOURCE / 'dist')
 args = parser.parse_args()
 output_dir = args.output_dir.resolve()
 output_dir.mkdir(parents=True, exist_ok=True)
-output = output_dir / 'acdc_0.1.0-37_all.deb'
+output = output_dir / 'acdc_0.1.0-38_all.deb'
 
 with tempfile.TemporaryDirectory(prefix='acdc-deb-') as temporary:
     root = Path(temporary) / 'package'
@@ -42,6 +42,8 @@ with tempfile.TemporaryDirectory(prefix='acdc-deb-') as temporary:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         target.chmod(0o644)
+
+    shutil.copytree(SOURCE / 'assets/terminal-icons', app / 'assets/terminal-icons')
 
     binary = root / 'usr/bin/acdc'
     binary.parent.mkdir(parents=True)
@@ -70,7 +72,15 @@ StartupWMClass=org.acdc.Viewer
     (doc / 'README.gz').write_bytes(gzip.compress((SOURCE / 'README.md').read_bytes(), mtime=0))
     (doc / 'README.gz').chmod(0o644)
 
-    changelog = """acdc (0.1.0-37) unstable; urgency=medium
+    changelog = """acdc (0.1.0-38) unstable; urgency=medium
+
+  * Agrega cinco temas con sus propios íconos.
+  * Optimiza la navegación, el visor y la carga de miniaturas.
+  * Usa mpv si FFmpeg falla al generar una miniatura de video.
+
+ -- ACDC (local package) <acdc@example.invalid>  Wed, 16 Dec 2026 12:00:00 +0000
+
+acdc (0.1.0-37) unstable; urgency=medium
 
   * Reduce el trabajo de ordenación y navegación en carpetas grandes.
   * Conserva la selección al redimensionar y descarta miniaturas obsoletas.
@@ -117,7 +127,7 @@ Logs are stored in $XDG_STATE_HOME/acdc/.
     control = root / 'DEBIAN'
     control.mkdir()
     (control / 'control').write_text(f'''Package: acdc
-Version: 0.1.0-37
+Version: 0.1.0-38
 Section: graphics
 Priority: optional
 Architecture: all
